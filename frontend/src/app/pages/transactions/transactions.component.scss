@@ -1,0 +1,94 @@
+.page { padding-top: 26px; }
+
+.input-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  app-icon {
+    position: absolute;
+    left: 12px;
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  .input { padding-left: 36px; }
+}
+
+.row-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.icon-btn.small {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+}
+
+.icon-btn.danger:hover {
+  color: #ff8b8b;
+  border-color: rgba(239, 90, 90, 0.32);
+  background: rgba(239, 90, 90, 0.09);
+}
+
+.field-error { color: #ff8b8b; font-size: 11.5px; }
+
+.ai-assist {
+  padding: 13px;
+  border-radius: 13px;
+  background: rgba(72, 216, 144, 0.055);
+  border: 1px solid rgba(72, 216, 144, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.ai-assist-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
+  > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--primary);
+  }
+
+  small { font-size: 10.5px; }
+}
+
+.ai-assist-row {
+  display: flex;
+  gap: 8px;
+
+  .input { flex: 1; }
+}
+
+.suggestion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.16);
+  border: 1px solid var(--border);
+
+  > div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 620px) {
+  .ai-assist-row { flex-direction: column; }
+}

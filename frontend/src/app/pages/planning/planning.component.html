@@ -1,0 +1,264 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1>Planejamento</h1>
+      <p>Reserva de emergência, simulação de compras e diário financeiro.</p>
+    </div>
+  </header>
+
+  <div class="tabs planning-tabs" role="tablist">
+    <button type="button" [class.active]="tab() === 'emergency'" (click)="setTab('emergency')">
+      <app-icon name="umbrella" [size]="15"/> Reserva de emergência
+    </button>
+    <button type="button" [class.active]="tab() === 'purchases'" (click)="setTab('purchases')">
+      <app-icon name="shopping-bag" [size]="15"/> Planejador de compras
+    </button>
+    <button type="button" [class.active]="tab() === 'journal'" (click)="setTab('journal')">
+      <app-icon name="book" [size]="15"/> Diário financeiro
+    </button>
+  </div>
+
+  @if (tab() === 'emergency') {
+    @if (emergency(); as fund) {
+      <div class="planning-grid">
+        <section class="card card-pad emergency-card">
+          <div class="card-head">
+            <div>
+              <h2>Reserva de emergência</h2>
+              <p class="muted small">Proteção para imprevistos, calculada sobre seus gastos essenciais.</p>
+            </div>
+            <span class="badge" [class.ok]="fund.progressPercentage >= 100"
+                  [class.attention]="fund.progressPercentage < 100">
+              {{ fund.progressPercentage >= 100 ? 'Completa' : 'Em construção' }}
+            </span>
+          </div>
+
+          <div class="emergency-value">
+            <strong>{{ formatBRL(fund.savedAmount) }}</strong>
+            <span class="muted">de {{ formatBRL(fund.targetAmount) }}</span>
+          </div>
+          <app-progress-bar [value]="fund.progressPercentage" [height]="11"/>
+
+          <div class="emergency-stats">
+            <div><span class="muted tiny">Gasto essencial médio</span><strong>{{ formatBRL(fund.monthlyEssentialAverage) }}</strong></div>
+            <div><span class="muted tiny">Meses desejados</span><strong>{{ fund.desiredMonths }}</strong></div>
+            <div><span class="muted tiny">Meses cobertos</span><strong>{{ fund.monthsCovered }}</strong></div>
+            <div><span class="muted tiny">Falta</span><strong>{{ formatBRL(fund.remainingAmount) }}</strong></div>
+          </div>
+
+          @if (fund.essentialCategories.length) {
+            <div class="essential-list">
+              <span class="muted tiny">Categorias essenciais consideradas</span>
+              <div class="chips">
+                @for (category of fund.essentialCategories; track category.name) {
+                  <span class="chip"><i class="dot" [style.background]="category.color"></i>
+                    {{ category.name }} · {{ formatBRL(category.total) }}</span>
+                }
+              </div>
+            </div>
+          }
+        </section>
+
+        <section class="card card-pad">
+          <div class="card-head">
+            <h2>Ajustar reserva</h2>
+          </div>
+          <form [formGroup]="emergencyForm" (ngSubmit)="saveEmergency()" class="col gap-14" novalidate>
+            <div class="field">
+              <label for="months">Quantos meses deseja proteger?</label>
+              <input id="months" class="input" type="number" min="1" max="24" formControlName="months"/>
+              <span class="hint">Recomendado entre 3 e 12 meses de gastos essenciais.</span>
+            </div>
+            <div class="field">
+              <label for="savedAmount">Valor já guardado</label>
+              <input id="savedAmount" class="input" type="number" step="0.01" min="0"
+                     formControlName="savedAmount"/>
+            </div>
+            <button class="btn btn-primary" type="submit" [disabled]="emergencySaving()">
+              @if (emergencySaving()) { Salvando... } @else { Salvar reserva }
+            </button>
+          </form>
+          <div class="insight-box">
+            <app-icon name="info" [size]="16"/>
+            <p>A reserva é calculada com base na média dos gastos marcados como essenciais nos últimos meses.</p>
+          </div>
+        </section>
+      </div>
+    } @else {
+      <div class="card card-pad"><div class="skeleton" style="height: 300px"></div></div>
+    }
+  }
+
+  @if (tab() === 'purchases') {
+    <div class="planning-grid">
+      <section class="card card-pad">
+        <div class="card-head"><h2>Simular uma compra</h2></div>
+        <form [formGroup]="purchaseForm" (ngSubmit)="simulatePurchase()" class="col gap-14" novalidate>
+          <div class="form-grid">
+            <div class="field full">
+              <label for="purchaseName">O que você quer comprar?</label>
+              <input id="purchaseName" class="input" formControlName="name" placeholder="Ex.: Notebook novo"/>
+            </div>
+            <div class="field">
+              <label for="purchaseAmount">Valor</label>
+              <input id="purchaseAmount" class="input" type="number" step="0.01" min="0.01"
+                     formControlName="amount"/>
+            </div>
+            <div class="field">
+              <label for="installments">Parcelas</label>
+              <input id="installments" class="input" type="number" min="1" max="360" formControlName="installments"/>
+            </div>
+            <div class="field">
+              <label for="targetDate">Quando pretende comprar?</label>
+              <input id="targetDate" class="input" type="date" formControlName="targetDate"/>
+            </div>
+            <div class="field">
+              <label for="paymentMethod">Forma de pagamento</label>
+              <select id="paymentMethod" class="select" formControlName="paymentMethod">
+                <option value="CASH">À vista</option>
+                <option value="PIX">Pix</option>
+                <option value="DEBIT_CARD">Cartão de débito</option>
+                <option value="CREDIT_CARD">Cartão de crédito</option>
+                <option value="FINANCING">Financiamento</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label for="monthlySaving">Quanto consegue guardar por mês?</label>
+              <input id="monthlySaving" class="input" type="number" step="0.01" min="0"
+                     formControlName="monthlySaving"/>
+            </div>
+          </div>
+          <button class="btn btn-primary" type="submit">
+            <app-icon name="sparkles" [size]="15"/> Simular compra
+          </button>
+        </form>
+      </section>
+
+      <section class="card card-pad">
+        <div class="card-head"><h2>Resultado da simulação</h2></div>
+        @if (purchaseResult(); as result) {
+          <div class="purchase-result" [class.feasible]="result.feasible">
+            <span class="badge" [class.ok]="result.feasible" [class.warning]="!result.feasible">
+              {{ result.feasible ? 'Plano viável' : 'Atenção ao orçamento' }}
+            </span>
+            <strong class="purchase-name">{{ result.name }}</strong>
+            <div class="purchase-grid">
+              <div><span class="muted tiny">Parcela</span><strong>{{ formatBRL(result.installmentAmount) }}</strong></div>
+              <div><span class="muted tiny">Impacto na renda</span><strong>{{ percent(result.impactPercentage) }}</strong></div>
+              <div><span class="muted tiny">Meses para guardar</span><strong>{{ result.monthsToSave }}</strong></div>
+              <div><span class="muted tiny">Renda mensal</span><strong>{{ formatBRL(result.monthlyIncome) }}</strong></div>
+            </div>
+            <p class="muted small">{{ result.message }}</p>
+            <button class="btn btn-ghost btn-sm" type="button" (click)="savePurchase()" [disabled]="purchaseSaving()">
+              Salvar plano
+            </button>
+          </div>
+        } @else {
+          <app-empty-state icon="shopping-bag" title="Nenhuma simulação ainda"
+                           description="Preencha os dados ao lado para ver o impacto da compra no seu orçamento."/>
+        }
+
+        <div class="saved-plans">
+          <h3>Planos salvos</h3>
+          @if (purchasesLoading()) {
+            <div class="skeleton" style="height: 80px"></div>
+          } @else if (purchases().length === 0) {
+            <p class="muted small">Nenhum plano salvo.</p>
+          } @else {
+            @for (plan of purchases(); track plan.planId) {
+              <div class="saved-plan">
+                <div>
+                  <strong>{{ plan.name }}</strong>
+                  <span class="muted tiny">{{ formatBRL(plan.amount) }} · {{ plan.installments }}x de {{ formatBRL(plan.installmentAmount) }}</span>
+                </div>
+                <button class="icon-btn small" type="button" (click)="deletePurchase(plan)" aria-label="Remover plano">
+                  <app-icon name="trash" [size]="14"/>
+                </button>
+              </div>
+            }
+          }
+        </div>
+      </section>
+    </div>
+  }
+
+  @if (tab() === 'journal') {
+    <div class="journal-analysis">
+      <div class="card stat">
+        <span class="stat-icon planned"><app-icon name="check" [size]="20"/></span>
+        <div><span class="muted small">Gastos planejados</span>
+          <strong>{{ formatBRL(analysis()?.plannedAmount ?? 0) }}</strong>
+          <span class="muted tiny">{{ analysis()?.plannedCount ?? 0 }} registro(s)</span></div>
+      </div>
+      <div class="card stat">
+        <span class="stat-icon unplanned"><app-icon name="alert-triangle" [size]="20"/></span>
+        <div><span class="muted small">Gastos não planejados</span>
+          <strong>{{ formatBRL(analysis()?.unplannedAmount ?? 0) }}</strong>
+          <span class="muted tiny">{{ analysis()?.unplannedCount ?? 0 }} registro(s)</span></div>
+      </div>
+    </div>
+
+    <div class="planning-grid">
+      <section class="card card-pad">
+        <div class="card-head"><h2>Novo registro</h2></div>
+        <form [formGroup]="journalForm" (ngSubmit)="saveJournal()" class="col gap-14" novalidate>
+          <div class="field">
+            <label for="transaction">Transação relacionada</label>
+            <select id="transaction" class="select" formControlName="transactionId">
+              <option value="">Sem transação</option>
+              @for (transaction of transactions(); track transaction.id) {
+                <option [value]="transaction.id">
+                  {{ formatDate(transaction.date) }} · {{ transaction.description }} · {{ formatBRL(transaction.amount) }}
+                </option>
+              }
+            </select>
+          </div>
+          <div class="field">
+            <label for="reason">Por que essa decisão?</label>
+            <input id="reason" class="input" formControlName="reason" placeholder="Ex.: Contrato de aluguel"/>
+          </div>
+          <div class="field">
+            <label for="notes">Observações</label>
+            <textarea id="notes" class="textarea" rows="3" formControlName="notes"></textarea>
+          </div>
+          <label class="check-row">
+            <input type="checkbox" formControlName="planned"/>
+            Este gasto foi planejado
+          </label>
+          <button class="btn btn-primary" type="submit" [disabled]="journalSaving()">
+            @if (journalSaving()) { Salvando... } @else { Adicionar ao diário }
+          </button>
+        </form>
+      </section>
+
+      <section class="card card-pad">
+        <div class="card-head"><h2>Seus registros</h2></div>
+        @if (journalLoading()) {
+          <div class="skeleton" style="height: 220px"></div>
+        } @else if (journal().length === 0) {
+          <app-empty-state icon="book" title="Diário vazio"
+                           description="Registre o motivo das suas decisões para entender seus padrões."/>
+        } @else {
+          <div class="journal-list">
+            @for (entry of journal(); track entry.id) {
+              <article class="journal-item">
+                <span class="journal-dot" [class.planned]="entry.planned"></span>
+                <div class="grow">
+                  <strong>{{ entry.reason || entry.transactionDescription || 'Registro financeiro' }}</strong>
+                  <span class="muted tiny">
+                    {{ formatDate(entry.createdAt) }} · {{ entry.planned ? 'Planejado' : 'Não planejado' }}
+                    @if (entry.transactionDescription) { · {{ entry.transactionDescription }} }
+                  </span>
+                  @if (entry.notes) { <p class="muted small">{{ entry.notes }}</p> }
+                </div>
+                <button class="icon-btn small" type="button" (click)="deleteJournal(entry)" aria-label="Remover">
+                  <app-icon name="trash" [size]="14"/>
+                </button>
+              </article>
+            }
+          </div>
+        }
+      </section>
+    </div>
+  }
+</div>

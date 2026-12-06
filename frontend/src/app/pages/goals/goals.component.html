@@ -1,0 +1,161 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1>Metas</h1>
+      <p>Transforme objetivos em planos com prazo e valor mensal.</p>
+    </div>
+    <div class="page-actions">
+      <button class="btn btn-primary" type="button" (click)="openCreate()">
+        <app-icon name="plus" [size]="17"/> Nova meta
+      </button>
+    </div>
+  </header>
+
+  <section class="goal-summary">
+    <div class="card stat">
+      <span class="stat-icon"><app-icon name="flag" [size]="20"/></span>
+      <div><span class="muted small">Total das metas</span><strong>{{ formatBRL(totalTarget()) }}</strong></div>
+    </div>
+    <div class="card stat">
+      <span class="stat-icon saved"><app-icon name="piggy-bank" [size]="20"/></span>
+      <div><span class="muted small">Já guardado</span><strong>{{ formatBRL(totalSaved()) }}</strong></div>
+    </div>
+    <div class="card stat">
+      <span class="stat-icon remaining"><app-icon name="target" [size]="20"/></span>
+      <div><span class="muted small">Falta guardar</span>
+        <strong>{{ formatBRL(totalTarget() - totalSaved()) }}</strong></div>
+    </div>
+  </section>
+
+  @if (loading()) {
+    <div class="goal-grid">
+      @for (item of [1, 2, 3]; track item) {
+        <div class="card goal-card"><div class="skeleton" style="height: 170px"></div></div>
+      }
+    </div>
+  } @else if (goals().length === 0) {
+    <div class="card card-pad">
+      <app-empty-state icon="flag" title="Nenhuma meta cadastrada"
+                       description="Crie uma meta com valor e prazo para saber exatamente quanto guardar por mês.">
+        <button class="btn btn-primary btn-sm" type="button" (click)="openCreate()">Criar meta</button>
+      </app-empty-state>
+    </div>
+  } @else {
+    <div class="goal-grid">
+      @for (goal of goals(); track goal.id) {
+        <article class="card goal-card">
+          <div class="goal-head">
+            <span class="goal-emoji">{{ goalIcon(goal) }}</span>
+            <div class="grow">
+              <strong>{{ goal.name }}</strong>
+              <span class="muted tiny">{{ daysLeft(goal) }}</span>
+            </div>
+            <span class="badge" [class.ok]="goal.status === 'COMPLETED'"
+                  [class.muted-badge]="goal.status !== 'COMPLETED'">
+              {{ goal.status === 'COMPLETED' ? 'Concluída' : 'Em andamento' }}
+            </span>
+          </div>
+
+          <div class="goal-values">
+            <strong>{{ formatBRL(goal.savedAmount) }}</strong>
+            <span class="muted small">de {{ formatBRL(goal.targetAmount) }}</span>
+          </div>
+
+          <app-progress-bar [value]="goal.progressPercentage" [height]="10"
+                            [color]="goal.status === 'COMPLETED' ? 'var(--lime)' : 'var(--primary)'"/>
+
+          <div class="goal-meta">
+            <span class="muted tiny">{{ percent(goal.progressPercentage) }} concluído</span>
+            <span class="tiny">Faltam {{ formatBRL(goal.remainingAmount) }}</span>
+          </div>
+
+          @if (goal.monthlyRequired > 0) {
+            <div class="goal-required">
+              <app-icon name="calendar" [size]="14"/>
+              <span>Guarde <b>{{ formatBRL(goal.monthlyRequired) }}</b> por mês
+                @if (goal.deadline) { até {{ formatDate(goal.deadline) }} }</span>
+            </div>
+          }
+
+          <div class="goal-actions">
+            <button class="btn btn-primary btn-sm" type="button" (click)="openContribution(goal)"
+                    [disabled]="goal.status === 'COMPLETED'">
+              <app-icon name="plus" [size]="14"/> Adicionar valor
+            </button>
+            <button class="icon-btn small" type="button" (click)="openEdit(goal)" aria-label="Editar">
+              <app-icon name="edit" [size]="15"/>
+            </button>
+            <button class="icon-btn small" type="button" (click)="remove(goal)" aria-label="Excluir">
+              <app-icon name="trash" [size]="15"/>
+            </button>
+          </div>
+        </article>
+      }
+    </div>
+  }
+</div>
+
+@if (modalOpen()) {
+  <app-modal [title]="editing() ? 'Editar meta' : 'Nova meta'"
+             subtitle="Defina quanto precisa e até quando quer realizar."
+             (close)="modalOpen.set(false)">
+    <form [formGroup]="form" (ngSubmit)="save()" class="modal-body" novalidate>
+      <div class="form-grid">
+        <div class="field full">
+          <label for="name">Nome da meta</label>
+          <input id="name" class="input" formControlName="name" placeholder="Ex.: Viagem dos Sonhos"/>
+        </div>
+
+        <div class="field full">
+          <label for="description">Descrição</label>
+          <textarea id="description" class="textarea" formControlName="description" rows="2"
+                    placeholder="Opcional"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="targetAmount">Valor total</label>
+          <input id="targetAmount" class="input" type="number" step="0.01" min="0.01"
+                 formControlName="targetAmount"/>
+        </div>
+
+        <div class="field">
+          <label for="savedAmount">Já guardado</label>
+          <input id="savedAmount" class="input" type="number" step="0.01" min="0"
+                 formControlName="savedAmount"/>
+        </div>
+
+        <div class="field full">
+          <label for="deadline">Prazo</label>
+          <input id="deadline" class="input" type="date" formControlName="deadline"/>
+          <span class="hint">O valor mensal necessário é calculado com base no prazo.</span>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" (click)="modalOpen.set(false)">Cancelar</button>
+        <button class="btn btn-primary" type="submit" [disabled]="saving()">
+          @if (saving()) { Salvando... } @else { Salvar meta }
+        </button>
+      </div>
+    </form>
+  </app-modal>
+}
+
+@if (contributionOpen()) {
+  <app-modal title="Adicionar valor à meta" [subtitle]="contributionGoal()?.name || ''"
+             (close)="contributionOpen.set(false)">
+    <form [formGroup]="contributionForm" (ngSubmit)="contribute()" class="modal-body" novalidate>
+      <div class="field">
+        <label for="contribution">Quanto deseja guardar?</label>
+        <input id="contribution" class="input" type="number" step="0.01" min="0.01"
+               formControlName="amount" placeholder="0,00"/>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" (click)="contributionOpen.set(false)">Cancelar</button>
+        <button class="btn btn-primary" type="submit" [disabled]="contributing()">
+          @if (contributing()) { Salvando... } @else { Adicionar }
+        </button>
+      </div>
+    </form>
+  </app-modal>
+}

@@ -1,0 +1,289 @@
+<div class="dashboard">
+  <header class="page-head">
+    <div>
+      <h1>{{ greeting }}, {{ auth.firstName() }}! <span class="wave">👋</span></h1>
+      <p>Aqui está o resumo da sua vida financeira.</p>
+    </div>
+
+    <label class="period-picker">
+      <app-icon name="calendar" [size]="17"/>
+      <select [value]="period()" (change)="changePeriod($any($event.target).value)"
+              aria-label="Selecionar período">
+        @for (option of periods; track option.key) {
+          <option [value]="option.key">{{ option.label }}</option>
+        }
+      </select>
+      <app-icon name="chevron-down" [size]="15"/>
+    </label>
+  </header>
+
+  @if (loading()) {
+    <div class="kpi-grid">
+      @for (item of [1, 2, 3, 4]; track item) {
+        <div class="card kpi-card">
+          <div class="skeleton" style="width: 52px; height: 52px; border-radius: 15px"></div>
+          <div style="flex: 1">
+            <div class="skeleton" style="height: 12px; width: 55%"></div>
+            <div class="skeleton" style="height: 24px; width: 75%; margin-top: 10px"></div>
+            <div class="skeleton" style="height: 10px; width: 40%; margin-top: 10px"></div>
+          </div>
+        </div>
+      }
+    </div>
+    <div class="main-grid">
+      <div class="card card-pad"><div class="skeleton" style="height: 320px"></div></div>
+      <div class="card card-pad"><div class="skeleton" style="height: 320px"></div></div>
+    </div>
+  } @else if (error()) {
+    <div class="card card-pad">
+      <app-empty-state icon="alert-triangle" title="Algo deu errado" [description]="error()">
+        <button class="btn btn-ghost btn-sm" (click)="load()">Tentar novamente</button>
+      </app-empty-state>
+    </div>
+  } @else if (dashboard(); as data) {
+    <section class="kpi-grid">
+      <article class="card kpi-card">
+        <span class="kpi-icon balance"><app-icon name="wallet" [size]="23"/></span>
+        <div class="kpi-body">
+          <span class="kpi-label">Saldo Total</span>
+          <strong class="kpi-value">{{ formatBRL(data.totals.totalBalance) }}</strong>
+          <span class="kpi-foot" [class.positive]="data.totals.balanceChangePercentage >= 0" [class.negative]="data.totals.balanceChangePercentage < 0">
+            <app-icon [name]="data.totals.balanceChangePercentage >= 0 ? 'trending-up' : 'trending-down'" [size]="14"/>
+            {{ percent(data.totals.balanceChangePercentage) }}
+            <span class="muted">vs. mês anterior</span>
+          </span>
+        </div>
+      </article>
+
+      <article class="card kpi-card">
+        <span class="kpi-icon income"><app-icon name="arrow-down-left" [size]="22"/></span>
+        <div class="kpi-body">
+          <span class="kpi-label">Receitas</span>
+          <strong class="kpi-value">{{ formatBRL(data.totals.monthIncome) }}</strong>
+          <span class="kpi-foot" [class.positive]="data.totals.incomeChangePercentage >= 0" [class.negative]="data.totals.incomeChangePercentage < 0">
+            <app-icon [name]="data.totals.incomeChangePercentage >= 0 ? 'trending-up' : 'trending-down'" [size]="14"/>
+            {{ percent(data.totals.incomeChangePercentage) }}
+            <span class="muted">vs. mês anterior</span>
+          </span>
+        </div>
+      </article>
+
+      <article class="card kpi-card">
+        <span class="kpi-icon expense"><app-icon name="arrow-up-right" [size]="22"/></span>
+        <div class="kpi-body">
+          <span class="kpi-label">Despesas</span>
+          <strong class="kpi-value">{{ formatBRL(data.totals.monthExpense) }}</strong>
+          <span class="kpi-foot" [class.positive]="data.totals.expenseChangePercentage <= 0" [class.negative]="data.totals.expenseChangePercentage > 0">
+            <app-icon [name]="data.totals.expenseChangePercentage <= 0 ? 'trending-down' : 'trending-up'" [size]="14"/>
+            {{ percent(data.totals.expenseChangePercentage) }}
+            <span class="muted">vs. mês anterior</span>
+          </span>
+        </div>
+      </article>
+
+      <article class="card kpi-card">
+        <span class="kpi-icon savings"><app-icon name="piggy-bank" [size]="23"/></span>
+        <div class="kpi-body">
+          <span class="kpi-label">Economia</span>
+          <strong class="kpi-value">{{ formatBRL(data.totals.monthResult) }}</strong>
+          <span class="kpi-foot" [class.positive]="data.totals.resultChangePercentage >= 0" [class.negative]="data.totals.resultChangePercentage < 0">
+            <app-icon [name]="data.totals.resultChangePercentage >= 0 ? 'trending-up' : 'trending-down'" [size]="14"/>
+            {{ percent(data.totals.savingsPercentage) }}
+            <span class="muted">da renda do mês</span>
+          </span>
+        </div>
+      </article>
+    </section>
+
+    <section class="main-grid">
+      <article class="card card-pad chart-card">
+        <div class="card-head">
+          <div>
+            <h2>Evolução Financeira</h2>
+            <p class="muted small">Receitas e despesas dos últimos {{ data.evolution.length }} meses</p>
+          </div>
+          <div class="legend">
+            <span><i class="dot income"></i> Receitas</span>
+            <span><i class="dot expense"></i> Despesas</span>
+          </div>
+        </div>
+        <app-line-chart [points]="evolution()"/>
+      </article>
+
+      <article class="card card-pad donut-card">
+        <div class="card-head">
+          <div>
+            <h2>Gastos por Categoria</h2>
+            <p class="muted small">Distribuição das despesas do mês</p>
+          </div>
+          <a class="link" routerLink="/reports">Ver relatório <app-icon name="arrow-right" [size]="14"/></a>
+        </div>
+
+        @if (data.expensesByCategory.length) {
+          <div class="donut-content">
+            <app-donut-chart [data]="data.expensesByCategory" [total]="data.totals.monthExpense"/>
+            <ul class="donut-legend">
+              @for (slice of data.expensesByCategory; track slice.name) {
+                <li>
+                  <i class="legend-dot" [style.background]="slice.color"></i>
+                  <span class="legend-name">{{ slice.name }}</span>
+                  <span class="legend-value">{{ percent(slice.percentage) }}</span>
+                </li>
+              }
+            </ul>
+          </div>
+        } @else {
+          <app-empty-state icon="tags" title="Sem despesas neste mês"
+                           description="Registre suas movimentações para ver a distribuição por categoria."/>
+        }
+      </article>
+    </section>
+
+    <section class="bottom-grid">
+      <article class="card card-pad goals-card">
+        <div class="card-head">
+          <h2>Suas Metas</h2>
+          <a class="link" routerLink="/goals">Ver todas <app-icon name="arrow-right" [size]="14"/></a>
+        </div>
+
+        @if (topGoal(); as goal) {
+          <div class="goal-row">
+            <div class="goal-thumb" [attr.data-kind]="goalIcon(goal)">{{ goalIcon(goal) }}</div>
+            <div class="goal-body">
+              <div class="goal-top">
+                <div>
+                  <strong>{{ goal.name }}</strong>
+                  <p class="muted small">{{ formatBRL(goal.savedAmount) }} de {{ formatBRL(goal.targetAmount) }}</p>
+                </div>
+                <span class="goal-percent">{{ percent(goal.progressPercentage) }}</span>
+              </div>
+              <app-progress-bar [value]="goal.progressPercentage" [height]="9"/>
+              <div class="goal-foot">
+                <span class="muted small">Faltam {{ formatBRL(goal.remainingAmount) }}</span>
+                @if (goal.monthlyRequired > 0) {
+                  <span class="muted small">≈ {{ formatBRL(goal.monthlyRequired) }}/mês</span>
+                }
+              </div>
+            </div>
+          </div>
+
+          @if (data.goals.length > 1) {
+            <p class="more-goals muted small">+ {{ data.goals.length - 1 }} outra(s) meta(s) em andamento</p>
+          }
+        } @else {
+          <app-empty-state icon="flag" title="Nenhuma meta ativa"
+                           description="Defina um objetivo e acompanhe o quanto falta para realizá-lo.">
+            <a class="btn btn-ghost btn-sm" routerLink="/goals">Criar meta</a>
+          </app-empty-state>
+        }
+      </article>
+
+      <article class="card ai-card">
+        <div class="ai-glow"></div>
+        <div class="ai-visual" aria-hidden="true">
+          <svg viewBox="0 0 120 120" width="104" height="104">
+            <defs>
+              <linearGradient id="robotBody" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#2fe08c"/>
+                <stop offset="100%" stop-color="#88d048"/>
+              </linearGradient>
+              <radialGradient id="robotGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="rgba(72,216,144,.35)"/>
+                <stop offset="100%" stop-color="rgba(72,216,144,0)"/>
+              </radialGradient>
+            </defs>
+            <circle cx="60" cy="60" r="54" fill="url(#robotGlow)"/>
+            <rect x="28" y="38" width="64" height="48" rx="16" fill="#0d1b17" stroke="url(#robotBody)" stroke-width="2.5"/>
+            <rect x="38" y="50" width="44" height="22" rx="9" fill="#081310" stroke="rgba(72,216,144,.35)"/>
+            <circle cx="50" cy="61" r="3.4" fill="#48d890"/>
+            <circle cx="70" cy="61" r="3.4" fill="#48d890"/>
+            <path d="M54 68h12" stroke="#48d890" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M60 38V28" stroke="#48d890" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="60" cy="25" r="3.6" fill="#88d048"/>
+            <rect x="16" y="55" width="9" height="18" rx="4.5" fill="#154c33" stroke="rgba(72,216,144,.3)"/>
+            <rect x="95" y="55" width="9" height="18" rx="4.5" fill="#154c33" stroke="rgba(72,216,144,.3)"/>
+            <path d="M44 86v6M76 86v6" stroke="rgba(72,216,144,.45)" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="ai-copy">
+          <span class="ai-eyebrow"><app-icon name="sparkles" [size]="13"/> Assistente IA</span>
+          <h2>Seu assistente financeiro</h2>
+          <p>{{ data.assistantSuggestion }}</p>
+        </div>
+        <form class="ai-input" (submit)="$event.preventDefault(); ask()">
+          <input [formControl]="askControl" placeholder="Pergunte algo sobre suas finanças..."
+                 aria-label="Perguntar ao assistente"/>
+          <button type="submit" class="ai-send" aria-label="Enviar pergunta">
+            <app-icon name="send" [size]="17"/>
+          </button>
+        </form>
+        <div class="ai-chips">
+          <button type="button" (click)="askSuggestion('Onde estou gastando mais?')">Onde gasto mais?</button>
+          <button type="button" (click)="askSuggestion('Como estão meus orçamentos?')">Meus orçamentos</button>
+        </div>
+      </article>
+    </section>
+
+    <section class="card card-pad recent-card">
+      <div class="card-head">
+        <div>
+          <h2>Últimas transações</h2>
+          <p class="muted small">Movimentações mais recentes do período</p>
+        </div>
+        <a class="link" routerLink="/transactions">Ver todas <app-icon name="arrow-right" [size]="14"/></a>
+      </div>
+
+      @if (data.recentTransactions.length) {
+        <div class="table-wrap">
+          <table class="data">
+            <thead>
+            <tr>
+              <th>Descrição</th>
+              <th>Categoria</th>
+              <th>Data</th>
+              <th>Tipo</th>
+              <th class="text-right">Valor</th>
+            </tr>
+            </thead>
+            <tbody>
+              @for (transaction of data.recentTransactions; track transaction.id) {
+                <tr>
+                  <td>
+                    <div class="tx-desc">
+                      <span class="tx-icon" [style.background]="(transaction.categoryColor || '#48d890') + '1f'"
+                            [style.color]="transaction.categoryColor || '#48d890'">
+                        <app-icon [name]="transaction.categoryIcon || 'tag'" [size]="16"/>
+                      </span>
+                      <span>
+                        <strong>{{ transaction.description }}</strong>
+                        <small class="muted">{{ transaction.accountName }}</small>
+                      </span>
+                    </div>
+                  </td>
+                  <td class="muted">{{ transaction.categoryName || 'Sem categoria' }}</td>
+                  <td class="muted">{{ formatDate(transaction.date) }}</td>
+                  <td>
+                    <span class="badge" [class.income]="transaction.type === 'INCOME'"
+                          [class.expense]="transaction.type === 'EXPENSE'">
+                      {{ transaction.type === 'INCOME' ? 'Receita' : 'Despesa' }}
+                    </span>
+                  </td>
+                  <td class="text-right strong"
+                      [class.positive]="transaction.type === 'INCOME'"
+                      [class.negative]="transaction.type === 'EXPENSE'">
+                    {{ transaction.type === 'INCOME' ? '+' : '-' }} {{ formatBRL(transaction.amount) }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <app-empty-state icon="list" title="Nenhuma movimentação ainda"
+                         description="Comece registrando sua primeira receita ou despesa.">
+          <a class="btn btn-primary btn-sm" routerLink="/transactions">Nova transação</a>
+        </app-empty-state>
+      }
+    </section>
+  }
+</div>

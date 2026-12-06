@@ -1,0 +1,63 @@
+server:
+  port: ${SERVER_PORT:8080}
+  compression:
+    enabled: true
+
+spring:
+  application:
+    name: finassist-ai
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/finassist}
+    username: ${DB_USER:finassist}
+    password: ${DB_PASSWORD:finassist}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when_authorized
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+
+finassist:
+  security:
+    jwt-secret: ${JWT_SECRET:finassist-dev-secret-change-me-please-0123456789}
+    access-token-minutes: ${ACCESS_TOKEN_MINUTES:30}
+    refresh-token-days: ${REFRESH_TOKEN_DAYS:14}
+  demo-data: ${DEMO_DATA:true}
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:4200,http://127.0.0.1:4200,http://localhost:8081}
+  ai:
+    provider: ${AI_PROVIDER:rule-based}
+    base-url: ${AI_BASE_URL:https://api.openai.com}
+    api-key: ${AI_API_KEY:}
+    model: ${AI_MODEL:gpt-4o-mini}
+    temperature: 0.2
+    max-tokens: 900
+
+logging:
+  level:
+    com.finassist: INFO
+    org.hibernate.SQL: WARN

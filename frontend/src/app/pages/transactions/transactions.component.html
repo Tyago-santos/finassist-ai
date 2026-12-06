@@ -1,0 +1,235 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1>Transações</h1>
+      <p>Registre e acompanhe todas as movimentações do seu dinheiro.</p>
+    </div>
+    <div class="page-actions">
+      <button class="btn btn-primary" type="button" (click)="openCreate()">
+        <app-icon name="plus" [size]="17"/> Nova transação
+      </button>
+    </div>
+  </header>
+
+  <section class="card card-pad">
+    <form class="filters" [formGroup]="filters" (ngSubmit)="applyFilters()">
+      <div class="search-field">
+        <div class="input-icon">
+          <app-icon name="search" [size]="16"/>
+          <input class="input" formControlName="search" placeholder="Buscar por descrição"/>
+        </div>
+      </div>
+      <select class="select" formControlName="type" aria-label="Tipo">
+        <option value="">Todos os tipos</option>
+        <option value="INCOME">Receitas</option>
+        <option value="EXPENSE">Despesas</option>
+      </select>
+      <select class="select" formControlName="categoryId" aria-label="Categoria">
+        <option value="">Todas as categorias</option>
+        @for (category of categories(); track category.id) {
+          <option [value]="category.id">{{ category.name }}</option>
+        }
+      </select>
+      <input class="input" type="month" formControlName="month" aria-label="Mês"/>
+      <button class="btn btn-ghost btn-sm" type="submit">
+        <app-icon name="filter" [size]="15"/> Filtrar
+      </button>
+      <button class="btn btn-ghost btn-sm" type="button" (click)="clearFilters()">Limpar</button>
+    </form>
+
+    @if (loading()) {
+      <div class="skeleton" style="height: 320px; border-radius: 14px"></div>
+    } @else if (transactions().length === 0) {
+      <app-empty-state icon="list" title="Nenhuma transação encontrada"
+                       description="Ajuste os filtros ou registre uma nova movimentação.">
+        <button class="btn btn-primary btn-sm" type="button" (click)="openCreate()">Nova transação</button>
+      </app-empty-state>
+    } @else {
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+          <tr>
+            <th>Data</th>
+            <th>Descrição</th>
+            <th>Categoria</th>
+            <th>Conta</th>
+            <th>Tipo</th>
+            <th>Status</th>
+            <th class="text-right">Valor</th>
+            <th></th>
+          </tr>
+          </thead>
+          <tbody>
+            @for (transaction of transactions(); track transaction.id) {
+              <tr>
+                <td class="muted nowrap">{{ formatDate(transaction.date) }}</td>
+                <td>
+                  <div class="tx-desc">
+                    <span class="tx-icon" [style.background]="(transaction.categoryColor || '#48d890') + '1f'"
+                          [style.color]="transaction.categoryColor || '#48d890'">
+                      <app-icon [name]="transaction.categoryIcon || 'tag'" [size]="16"/>
+                    </span>
+                    <span>
+                      <strong>{{ transaction.description }}</strong>
+                      @if (transaction.notes) { <small class="muted">{{ transaction.notes }}</small> }
+                    </span>
+                  </div>
+                </td>
+                <td class="muted">{{ transaction.categoryName || 'Sem categoria' }}</td>
+                <td class="muted">{{ transaction.accountName }}</td>
+                <td>
+                  <span class="badge" [class.income]="transaction.type === 'INCOME'"
+                        [class.expense]="transaction.type === 'EXPENSE'">
+                    {{ transaction.type === 'INCOME' ? 'Receita' : 'Despesa' }}
+                  </span>
+                </td>
+                <td>
+                  <span class="badge" [class.muted-badge]="transaction.status === 'PENDING'">
+                    {{ transaction.status === 'CONFIRMED' ? 'Confirmada' : 'Pendente' }}
+                  </span>
+                </td>
+                <td class="text-right strong nowrap"
+                    [class.positive]="transaction.type === 'INCOME'"
+                    [class.negative]="transaction.type === 'EXPENSE'">
+                  {{ transaction.type === 'INCOME' ? '+' : '-' }} {{ formatBRL(transaction.amount) }}
+                </td>
+                <td>
+                  <div class="row-actions">
+                    <button class="icon-btn small" type="button" (click)="openEdit(transaction)" aria-label="Editar">
+                      <app-icon name="edit" [size]="15"/>
+                    </button>
+                    <button class="icon-btn small danger" type="button" (click)="remove(transaction)"
+                            aria-label="Excluir">
+                      <app-icon name="trash" [size]="15"/>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pagination">
+        <span>{{ totalElements() }} transações · página {{ page() + 1 }} de {{ totalPages() || 1 }}</span>
+        <div class="row">
+          <button class="btn btn-ghost btn-sm" type="button" [disabled]="page() === 0"
+                  (click)="goToPage(page() - 1)">Anterior</button>
+          <button class="btn btn-ghost btn-sm" type="button" [disabled]="page() + 1 >= totalPages()"
+                  (click)="goToPage(page() + 1)">Próxima</button>
+        </div>
+      </div>
+    }
+  </section>
+</div>
+
+@if (modalOpen()) {
+  <app-modal [title]="editing() ? 'Editar transação' : 'Nova transação'"
+             [subtitle]="editing() ? 'Atualize os dados da movimentação.' : 'Registre uma receita ou despesa.'"
+             (close)="modalOpen.set(false)">
+    <form [formGroup]="form" (ngSubmit)="save()" class="modal-body" novalidate>
+      <div class="ai-assist">
+        <div class="ai-assist-head">
+          <span><app-icon name="sparkles" [size]="15"/> Preencher com IA</span>
+          <small class="muted">Descreva em linguagem natural</small>
+        </div>
+        <div class="ai-assist-row">
+          <input class="input" [value]="aiText()" (input)="aiText.set($any($event.target).value)"
+                 placeholder="Ex.: Comprei R$ 85 de produtos no supermercado"/>
+          <button class="btn btn-ghost btn-sm" type="button" (click)="classify()" [disabled]="classifying()">
+            @if (classifying()) { Analisando... } @else { Analisar }
+          </button>
+        </div>
+        @if (suggestion(); as suggestion) {
+          <div class="suggestion">
+            <div>
+              <span class="badge" [class.income]="suggestion.type === 'INCOME'"
+                    [class.expense]="suggestion.type === 'EXPENSE'">
+                {{ suggestion.type === 'INCOME' ? 'Receita' : 'Despesa' }}
+              </span>
+              <strong>{{ suggestion.categoryName }}</strong>
+              @if (suggestion.amount) { <span class="muted">{{ formatBRL(suggestion.amount) }}</span> }
+              <small class="muted">· {{ confidenceLabel(suggestion.confidence) }}</small>
+            </div>
+            <button class="btn btn-ghost btn-sm" type="button" (click)="applySuggestion()">Aplicar</button>
+          </div>
+        }
+      </div>
+
+      <div class="form-grid">
+        <div class="field full">
+          <label for="description">Descrição</label>
+          <input id="description" class="input" formControlName="description" placeholder="Ex.: Supermercado"/>
+          @if (form.controls.description.touched && form.controls.description.invalid) {
+            <span class="field-error">Informe uma descrição.</span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="amount">Valor</label>
+          <input id="amount" class="input" type="number" step="0.01" min="0.01" formControlName="amount"/>
+          @if (form.controls.amount.touched && form.controls.amount.invalid) {
+            <span class="field-error">Informe um valor maior que zero.</span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="type">Tipo</label>
+          <select id="type" class="select" formControlName="type" (change)="changeType()">
+            <option value="EXPENSE">Despesa</option>
+            <option value="INCOME">Receita</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="date">Data</label>
+          <input id="date" class="input" type="date" formControlName="date"/>
+        </div>
+
+        <div class="field">
+          <label for="status">Status</label>
+          <select id="status" class="select" formControlName="status">
+            <option value="CONFIRMED">Confirmada</option>
+            <option value="PENDING">Pendente</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="account">Conta</label>
+          <select id="account" class="select" formControlName="accountId">
+            <option value="">Selecione</option>
+            @for (account of accounts(); track account.id) {
+              <option [value]="account.id">{{ account.name }}</option>
+            }
+          </select>
+          @if (form.controls.accountId.touched && form.controls.accountId.invalid) {
+            <span class="field-error">Selecione uma conta.</span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="category">Categoria</label>
+          <select id="category" class="select" formControlName="categoryId">
+            <option value="">Sem categoria</option>
+            @for (category of categoryOptions(); track category.id) {
+              <option [value]="category.id">{{ category.name }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="field full">
+          <label for="notes">Observações</label>
+          <textarea id="notes" class="textarea" formControlName="notes" rows="2"
+                    placeholder="Opcional"></textarea>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" (click)="modalOpen.set(false)">Cancelar</button>
+        <button class="btn btn-primary" type="submit" [disabled]="saving()">
+          @if (saving()) { Salvando... } @else { {{ editing() ? 'Salvar alterações' : 'Registrar transação' }} }
+        </button>
+      </div>
+    </form>
+  </app-modal>
+}

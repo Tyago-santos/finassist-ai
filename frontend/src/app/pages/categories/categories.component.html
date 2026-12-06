@@ -1,0 +1,148 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1>Categorias</h1>
+      <p>Organize suas receitas e despesas para entender melhor o seu dinheiro.</p>
+    </div>
+    <div class="page-actions">
+      <button class="btn btn-primary" type="button" (click)="openCreate()">
+        <app-icon name="plus" [size]="17"/> Nova categoria
+      </button>
+    </div>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button type="button" [class.active]="type() === 'EXPENSE'" (click)="setType('EXPENSE')">
+      Despesas ({{ categories().length }})
+    </button>
+    <button type="button" [class.active]="type() === 'INCOME'" (click)="setType('INCOME')">
+      Receitas
+    </button>
+  </div>
+
+  @if (loading()) {
+    <div class="skeleton mt-16" style="height: 300px; border-radius: 16px"></div>
+  } @else {
+    <section class="card card-pad mt-16">
+      @if (filtered().length === 0) {
+        <app-empty-state icon="tags" title="Nenhuma categoria"
+                         description="Crie uma categoria para classificar suas movimentações.">
+          <button class="btn btn-primary btn-sm" type="button" (click)="openCreate()">Criar categoria</button>
+        </app-empty-state>
+      } @else {
+        <div class="category-grid">
+          @for (category of filtered(); track category.id) {
+            <article class="category-row">
+              <span class="cat-icon" [style.background]="(category.color || '#48d890') + '1c'"
+                    [style.color]="category.color || '#48d890'">
+                <app-icon [name]="category.icon || 'tag'" [size]="18"/>
+              </span>
+              <div class="cat-info">
+                <strong>{{ category.name }}</strong>
+                <span class="muted tiny">
+                  {{ category.type === 'INCOME' ? 'Receita' : 'Despesa' }}
+                  @if (category.essential) { · Essencial }
+                  @if (category.system) { · Padrão do sistema }
+                </span>
+              </div>
+              @if (category.essential) {
+                <span class="badge attention">Essencial</span>
+              }
+              @if (!category.system) {
+                <div class="row-actions">
+                  <button class="icon-btn small" type="button" (click)="openEdit(category)" aria-label="Editar">
+                    <app-icon name="edit" [size]="15"/>
+                  </button>
+                  <button class="icon-btn small" type="button" (click)="toggleArchive(category)" aria-label="Arquivar">
+                    <app-icon name="trash" [size]="15"/>
+                  </button>
+                </div>
+              } @else {
+                <span class="lock-icon" title="Categoria padrão do sistema"><app-icon name="lock" [size]="15"/></span>
+              }
+            </article>
+          }
+        </div>
+      }
+    </section>
+
+    @if (archived().length) {
+      <section class="card card-pad mt-16">
+        <h3 class="archived-title">Arquivadas</h3>
+        <div class="category-grid">
+          @for (category of archived(); track category.id) {
+            <article class="category-row archived">
+              <span class="cat-icon" [style.background]="(category.color || '#8ba39a') + '1c'"
+                    [style.color]="category.color || '#8ba39a'">
+                <app-icon [name]="category.icon || 'tag'" [size]="18"/>
+              </span>
+              <div class="cat-info">
+                <strong>{{ category.name }}</strong>
+                <span class="muted tiny">Arquivada</span>
+              </div>
+              <button class="btn btn-ghost btn-sm" type="button" (click)="toggleArchive(category)">Reativar</button>
+            </article>
+          }
+        </div>
+      </section>
+    }
+  }
+</div>
+
+@if (modalOpen()) {
+  <app-modal [title]="editing() ? 'Editar categoria' : 'Nova categoria'"
+             subtitle="Categorias ajudam a comparar seus gastos ao longo do tempo."
+             (close)="modalOpen.set(false)">
+    <form [formGroup]="form" (ngSubmit)="save()" class="modal-body" novalidate>
+      <div class="form-grid">
+        <div class="field full">
+          <label for="name">Nome</label>
+          <input id="name" class="input" formControlName="name" placeholder="Ex.: Pets"/>
+        </div>
+
+        <div class="field">
+          <label for="type">Tipo</label>
+          <select id="type" class="select" formControlName="type">
+            <option value="EXPENSE">Despesa</option>
+            <option value="INCOME">Receita</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Cor</label>
+          <div class="color-row">
+            @for (color of colors; track color) {
+              <button type="button" class="color-swatch" [style.background]="color"
+                      [class.selected]="form.controls.color.value === color"
+                      (click)="form.controls.color.setValue(color)"></button>
+            }
+          </div>
+        </div>
+
+        <div class="field full">
+          <label>Ícone</label>
+          <div class="icon-row">
+            @for (icon of icons; track icon) {
+              <button type="button" class="icon-choice" [class.selected]="form.controls.icon.value === icon"
+                      (click)="form.controls.icon.setValue(icon)">
+                <app-icon [name]="icon" [size]="18"/>
+              </button>
+            }
+          </div>
+        </div>
+
+        <label class="check-row full">
+          <input type="checkbox" formControlName="essential"/>
+          Marcar como gasto essencial (usado na reserva de emergência)
+        </label>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" (click)="modalOpen.set(false)">Cancelar</button>
+        <button class="btn btn-primary" type="submit" [disabled]="saving()">
+          @if (saving()) { Salvando... } @else { Salvar categoria }
+        </button>
+      </div>
+    </form>
+  </app-modal>
+}

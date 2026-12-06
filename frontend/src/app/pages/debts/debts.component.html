@@ -1,0 +1,220 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1>Dívidas</h1>
+      <p>Acompanhe saldos devedores, parcelas e simule a quitação.</p>
+    </div>
+    <div class="page-actions">
+      <button class="btn btn-primary" type="button" (click)="openCreate()">
+        <app-icon name="plus" [size]="17"/> Nova dívida
+      </button>
+    </div>
+  </header>
+
+  <section class="debt-summary">
+    <div class="card stat">
+      <span class="stat-icon"><app-icon name="credit-card" [size]="20"/></span>
+      <div><span class="muted small">Saldo devedor</span>
+        <strong>{{ formatBRL(summary()?.totalOutstanding ?? 0) }}</strong></div>
+    </div>
+    <div class="card stat">
+      <span class="stat-icon monthly"><app-icon name="calendar" [size]="20"/></span>
+      <div><span class="muted small">Compromisso mensal</span>
+        <strong>{{ formatBRL(summary()?.monthlyCommitment ?? 0) }}</strong></div>
+    </div>
+    <div class="card stat">
+      <span class="stat-icon active"><app-icon name="alert-triangle" [size]="20"/></span>
+      <div><span class="muted small">Dívidas ativas</span>
+        <strong>{{ summary()?.activeDebts ?? 0 }}</strong></div>
+    </div>
+  </section>
+
+  @if (loading()) {
+    <div class="debt-grid">
+      @for (item of [1, 2]; track item) {
+        <div class="card debt-card"><div class="skeleton" style="height: 180px"></div></div>
+      }
+    </div>
+  } @else if (debts().length === 0) {
+    <div class="card card-pad">
+      <app-empty-state icon="credit-card" title="Nenhuma dívida cadastrada"
+                       description="Cadastre empréstimos e financiamentos para acompanhar o saldo devedor.">
+        <button class="btn btn-primary btn-sm" type="button" (click)="openCreate()">Cadastrar dívida</button>
+      </app-empty-state>
+    </div>
+  } @else {
+    <div class="debt-grid">
+      @for (debt of debts(); track debt.id) {
+        <article class="card debt-card" [class.paid]="debt.status === 'PAID'">
+          <div class="debt-head">
+            <span class="debt-icon"><app-icon name="credit-card" [size]="20"/></span>
+            <div class="grow">
+              <strong>{{ debt.name }}</strong>
+              <span class="muted tiny">{{ debt.creditor || 'Credor não informado' }}</span>
+            </div>
+            <span class="badge" [class.ok]="debt.status === 'PAID'"
+                  [class.warning]="debt.status !== 'PAID'">{{ statusLabel(debt.status) }}</span>
+          </div>
+
+          <div class="debt-values">
+            <div>
+              <span class="muted tiny">Saldo devedor</span>
+              <strong class="negative">{{ formatBRL(debt.outstandingAmount) }}</strong>
+            </div>
+            <div class="text-right">
+              <span class="muted tiny">Parcela</span>
+              <strong>{{ formatBRL(debt.installmentAmount ?? 0) }}</strong>
+            </div>
+          </div>
+
+          <app-progress-bar [value]="paidPercentage(debt)" [height]="8" color="var(--lime)"/>
+          <div class="debt-meta">
+            <span class="muted tiny">Pago {{ formatBRL(debt.paidAmount) }} de {{ formatBRL(debt.originalAmount) }}</span>
+            @if (debt.dueDate) {
+              <span class="muted tiny">Vence {{ formatDate(debt.dueDate) }}</span>
+            }
+          </div>
+
+          <div class="debt-actions">
+            <button class="btn btn-ghost btn-sm" type="button" (click)="openPay(debt)"
+                    [disabled]="debt.status === 'PAID'">
+              <app-icon name="check" [size]="14"/> Pagar
+            </button>
+            <button class="btn btn-ghost btn-sm" type="button" (click)="openSimulate(debt)">
+              <app-icon name="sparkles" [size]="14"/> Simular
+            </button>
+            <button class="icon-btn small" type="button" (click)="openEdit(debt)" aria-label="Editar">
+              <app-icon name="edit" [size]="15"/>
+            </button>
+            <button class="icon-btn small" type="button" (click)="remove(debt)" aria-label="Excluir">
+              <app-icon name="trash" [size]="15"/>
+            </button>
+          </div>
+        </article>
+      }
+    </div>
+  }
+</div>
+
+@if (modalOpen()) {
+  <app-modal [title]="editing() ? 'Editar dívida' : 'Nova dívida'"
+             subtitle="Registre o saldo devedor atual e as condições." (close)="modalOpen.set(false)">
+    <form [formGroup]="form" (ngSubmit)="save()" class="modal-body" novalidate>
+      <div class="form-grid">
+        <div class="field">
+          <label for="name">Nome</label>
+          <input id="name" class="input" formControlName="name" placeholder="Ex.: Empréstimo pessoal"/>
+        </div>
+        <div class="field">
+          <label for="creditor">Credor</label>
+          <input id="creditor" class="input" formControlName="creditor" placeholder="Ex.: Banco Digital"/>
+        </div>
+        <div class="field">
+          <label for="originalAmount">Valor original</label>
+          <input id="originalAmount" class="input" type="number" step="0.01" min="0.01"
+                 formControlName="originalAmount"/>
+        </div>
+        <div class="field">
+          <label for="outstandingAmount">Saldo devedor</label>
+          <input id="outstandingAmount" class="input" type="number" step="0.01" min="0"
+                 formControlName="outstandingAmount"/>
+        </div>
+        <div class="field">
+          <label for="interestRate">Juros mensal (%)</label>
+          <input id="interestRate" class="input" type="number" step="0.01" min="0"
+                 formControlName="interestRate"/>
+        </div>
+        <div class="field">
+          <label for="installments">Parcelas</label>
+          <input id="installments" class="input" type="number" min="1" formControlName="installments"/>
+        </div>
+        <div class="field">
+          <label for="installmentAmount">Valor da parcela</label>
+          <input id="installmentAmount" class="input" type="number" step="0.01" min="0"
+                 formControlName="installmentAmount"/>
+        </div>
+        <div class="field">
+          <label for="dueDate">Próximo vencimento</label>
+          <input id="dueDate" class="input" type="date" formControlName="dueDate"/>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" (click)="modalOpen.set(false)">Cancelar</button>
+        <button class="btn btn-primary" type="submit" [disabled]="saving()">
+          @if (saving()) { Salvando... } @else { Salvar dívida }
+        </button>
+      </div>
+    </form>
+  </app-modal>
+}
+
+@if (payOpen()) {
+  <app-modal title="Registrar pagamento" [subtitle]="payingDebt()?.name || ''" (close)="payOpen.set(false)">
+    <form [formGroup]="payForm" (ngSubmit)="pay()" class="modal-body" novalidate>
+      <div class="form-grid">
+        <div class="field">
+          <label for="payAmount">Valor pago</label>
+          <input id="payAmount" class="input" type="number" step="0.01" min="0.01" formControlName="amount"/>
+        </div>
+        <div class="field">
+          <label for="paidAt">Data</label>
+          <input id="paidAt" class="input" type="date" formControlName="paidAt"/>
+        </div>
+        <div class="field full">
+          <label for="payNote">Observação</label>
+          <input id="payNote" class="input" formControlName="note" placeholder="Opcional"/>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" (click)="payOpen.set(false)">Cancelar</button>
+        <button class="btn btn-primary" type="submit" [disabled]="paying()">
+          @if (paying()) { Registrando... } @else { Registrar pagamento }
+        </button>
+      </div>
+    </form>
+  </app-modal>
+}
+
+@if (simulateOpen()) {
+  <app-modal title="Simular quitação" [subtitle]="simulatingDebt()?.name || ''" (close)="simulateOpen.set(false)">
+    <form [formGroup]="simulateForm" (ngSubmit)="simulate()" class="modal-body" novalidate>
+      <div class="field">
+        <label for="extraMonthly">Pagamento extra por mês</label>
+        <input id="extraMonthly" class="input" type="number" step="0.01" min="0"
+               formControlName="extraMonthly"/>
+        <span class="hint">O valor é somado à parcela mensal para reduzir o prazo.</span>
+      </div>
+      <button class="btn btn-primary" type="submit" [disabled]="simulating()">
+        <app-icon name="sparkles" [size]="15"/>
+        @if (simulating()) { Simulando... } @else { Simular }
+      </button>
+
+      @if (simulation(); as result) {
+        <div class="simulation-result">
+          <div class="row-between">
+            <span class="muted small">Prazo estimado</span>
+            <strong>{{ result.months }} mês(es)</strong>
+          </div>
+          <div class="row-between">
+            <span class="muted small">Pagamento mensal</span>
+            <strong>{{ formatBRL(result.monthlyPayment) }}</strong>
+          </div>
+          <div class="row-between">
+            <span class="muted small">Total pago</span>
+            <strong>{{ formatBRL(result.totalPaid) }}</strong>
+          </div>
+          <div class="row-between">
+            <span class="muted small">Juros estimados</span>
+            <strong class="negative">{{ formatBRL(result.totalInterest) }}</strong>
+          </div>
+          <p class="muted tiny">{{ result.message }}</p>
+        </div>
+      }
+
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" (click)="simulateOpen.set(false)">Fechar</button>
+      </div>
+    </form>
+  </app-modal>
+}

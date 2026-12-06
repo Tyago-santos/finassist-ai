@@ -1,0 +1,139 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1>Orçamentos</h1>
+      <p>Defina limites por categoria e acompanhe o ritmo dos seus gastos.</p>
+    </div>
+    <div class="page-actions">
+      <label class="month-picker">
+        <app-icon name="calendar" [size]="16"/>
+        <input type="month" [value]="month()" (change)="changeMonth($any($event.target).value)"/>
+      </label>
+      <button class="btn btn-primary" type="button" (click)="openCreate()">
+        <app-icon name="plus" [size]="17"/> Novo orçamento
+      </button>
+    </div>
+  </header>
+
+  <section class="budget-summary">
+    <div class="card stat">
+      <span class="stat-icon"><app-icon name="target" [size]="20"/></span>
+      <div><span class="muted small">Limite total</span><strong>{{ formatBRL(totalLimit()) }}</strong></div>
+    </div>
+    <div class="card stat">
+      <span class="stat-icon used"><app-icon name="arrow-up-right" [size]="20"/></span>
+      <div><span class="muted small">Utilizado</span><strong>{{ formatBRL(totalUsed()) }}</strong></div>
+    </div>
+    <div class="card stat">
+      <span class="stat-icon available"><app-icon name="check" [size]="20"/></span>
+      <div><span class="muted small">Disponível</span>
+        <strong [class.negative]="totalAvailable() < 0">{{ formatBRL(totalAvailable()) }}</strong></div>
+    </div>
+  </section>
+
+  @if (loading()) {
+    <div class="budget-grid">
+      @for (item of [1, 2, 3]; track item) {
+        <div class="card budget-card"><div class="skeleton" style="height: 140px"></div></div>
+      }
+    </div>
+  } @else if (budgets().length === 0) {
+    <div class="card card-pad">
+      <app-empty-state icon="target" title="Nenhum orçamento para este mês"
+                       description="Crie limites por categoria para saber quando estiver perto de exceder.">
+        <button class="btn btn-primary btn-sm" type="button" (click)="openCreate()">Criar orçamento</button>
+      </app-empty-state>
+    </div>
+  } @else {
+    <div class="budget-grid">
+      @for (budget of budgets(); track budget.id) {
+        <article class="card budget-card">
+          <div class="budget-head">
+            <span class="cat-icon" [style.background]="(budget.categoryColor || '#48d890') + '1c'"
+                  [style.color]="budget.categoryColor || '#48d890'">
+              <app-icon [name]="budget.categoryIcon || 'tag'" [size]="18"/>
+            </span>
+            <div class="grow">
+              <strong>{{ budget.categoryName }}</strong>
+              <span class="muted tiny">{{ formatMonth(budget.referenceMonth) }}</span>
+            </div>
+            <span class="badge" [class.over]="budget.alertLevel === 'OVER'" [class.warning]="budget.alertLevel === 'WARNING'" [class.attention]="budget.alertLevel === 'ATTENTION'" [class.ok]="budget.alertLevel === 'OK'">
+              {{ levelLabel(budget.alertLevel) }}
+            </span>
+          </div>
+
+          <div class="budget-values">
+            <div><span class="muted tiny">Utilizado</span><strong>{{ formatBRL(budget.usedAmount) }}</strong></div>
+            <div class="text-right"><span class="muted tiny">Limite</span><strong>{{ formatBRL(budget.limitAmount) }}</strong></div>
+          </div>
+
+          <app-progress-bar [value]="budget.usagePercentage" [color]="progressColor(budget)" [height]="9"/>
+
+          <div class="budget-foot">
+            <span class="muted tiny">{{ percent(budget.usagePercentage) }} utilizado</span>
+            <span class="tiny" [class.negative]="budget.availableAmount < 0"
+                  [class.positive]="budget.availableAmount >= 0">
+              {{ budget.availableAmount >= 0 ? 'Disponível ' : 'Excedido ' }}{{ formatBRL(abs(budget.availableAmount)) }}
+            </span>
+          </div>
+
+          <div class="budget-actions">
+            <button class="btn btn-ghost btn-sm" type="button" (click)="openEdit(budget)">
+              <app-icon name="edit" [size]="14"/> Editar
+            </button>
+            <button class="icon-btn small" type="button" (click)="remove(budget)" aria-label="Excluir orçamento">
+              <app-icon name="trash" [size]="15"/>
+            </button>
+          </div>
+        </article>
+      }
+    </div>
+  }
+</div>
+
+@if (modalOpen()) {
+  <app-modal [title]="editing() ? 'Editar orçamento' : 'Novo orçamento'"
+             subtitle="O limite é comparado com as despesas da categoria no mês."
+             (close)="modalOpen.set(false)">
+    <form [formGroup]="form" (ngSubmit)="save()" class="modal-body" novalidate>
+      <div class="form-grid">
+        <div class="field">
+          <label for="category">Categoria</label>
+          <select id="category" class="select" formControlName="categoryId">
+            <option value="">Selecione</option>
+            @for (category of categories(); track category.id) {
+              <option [value]="category.id">{{ category.name }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="referenceMonth">Mês de referência</label>
+          <input id="referenceMonth" class="input" type="date" formControlName="referenceMonth"/>
+        </div>
+
+        <div class="field full">
+          <label for="limitAmount">Limite mensal</label>
+          <input id="limitAmount" class="input" type="number" step="0.01" min="0.01"
+                 formControlName="limitAmount"/>
+        </div>
+
+        <div class="field full">
+          <label>Alertas</label>
+          <div class="alerts-row">
+            <label class="check-row"><input type="checkbox" formControlName="alert50"/> 50%</label>
+            <label class="check-row"><input type="checkbox" formControlName="alert80"/> 80%</label>
+            <label class="check-row"><input type="checkbox" formControlName="alert100"/> 100%</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" (click)="modalOpen.set(false)">Cancelar</button>
+        <button class="btn btn-primary" type="submit" [disabled]="saving()">
+          @if (saving()) { Salvando... } @else { Salvar orçamento }
+        </button>
+      </div>
+    </form>
+  </app-modal>
+}

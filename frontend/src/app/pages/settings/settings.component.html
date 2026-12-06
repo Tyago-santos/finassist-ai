@@ -1,0 +1,119 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1>Configurações</h1>
+      <p>Gerencie seu perfil, preferências e segurança da conta.</p>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <div class="skeleton" style="height: 360px; border-radius: 16px"></div>
+  } @else {
+    <div class="settings-grid">
+      <section class="card card-pad">
+        <div class="profile-head">
+          <span class="avatar big">{{ initials(form.controls.name.value || 'FA') }}</span>
+          <div>
+            <strong>{{ form.controls.name.value }}</strong>
+            <span class="muted small">{{ form.controls.email.value }}</span>
+          </div>
+          <span class="badge ok">Conta ativa</span>
+        </div>
+
+        <form [formGroup]="form" (ngSubmit)="save()" class="col gap-14 mt-16" novalidate>
+          <div class="form-grid">
+            <div class="field full">
+              <label for="name">Nome completo</label>
+              <input id="name" class="input" formControlName="name"/>
+            </div>
+            <div class="field full">
+              <label for="email">E-mail</label>
+              <input id="email" class="input" type="email" formControlName="email"/>
+            </div>
+            <div class="field">
+              <label for="currency">Moeda</label>
+              <select id="currency" class="select" formControlName="currency">
+                <option value="BRL">Real (BRL)</option>
+                <option value="USD">Dólar (USD)</option>
+                <option value="EUR">Euro (EUR)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="locale">Idioma / formato</label>
+              <select id="locale" class="select" formControlName="locale">
+                <option value="pt-BR">Português (Brasil)</option>
+                <option value="en-US">English (US)</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label for="emergencyFundMonths">Meses de reserva de emergência</label>
+              <input id="emergencyFundMonths" class="input" type="number" min="1" max="24"
+                     formControlName="emergencyFundMonths"/>
+              <span class="hint">Usado para calcular o tamanho ideal da sua reserva.</span>
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button class="btn btn-primary" type="submit" [disabled]="saving()">
+              @if (saving()) { Salvando... } @else { Salvar alterações }
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <aside class="col gap-14">
+        <section class="card card-pad">
+          <div class="card-head"><h2>Aparência</h2></div>
+          <p class="muted small">Escolha o tema da interface. A preferência fica salva neste dispositivo.</p>
+          <div class="theme-options">
+            <button type="button" class="theme-option" [class.selected]="form.controls.theme.value === 'dark'"
+                    (click)="setTheme('dark')">
+              <span class="theme-preview dark">
+                <i></i><i></i><i></i>
+              </span>
+              <span><app-icon name="moon" [size]="15"/> Escuro</span>
+            </button>
+            <button type="button" class="theme-option" [class.selected]="form.controls.theme.value === 'light'"
+                    (click)="setTheme('light')">
+              <span class="theme-preview light">
+                <i></i><i></i><i></i>
+              </span>
+              <span><app-icon name="sun" [size]="15"/> Claro</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="card card-pad">
+          <div class="card-head"><h2>Segurança</h2></div>
+          <div class="security-row">
+            <span class="security-icon"><app-icon name="lock" [size]="17"/></span>
+            <div>
+              <strong>Autenticação JWT</strong>
+              <p class="muted tiny">Sessões com access token e refresh token rotativo.</p>
+            </div>
+          </div>
+          <div class="security-row">
+            <span class="security-icon"><app-icon name="user" [size]="17"/></span>
+            <div>
+              <strong>Dados isolados</strong>
+              <p class="muted tiny">Cada usuário acessa apenas os próprios registros.</p>
+            </div>
+          </div>
+          <button class="btn btn-ghost btn-sm mt-8" type="button" (click)="auth.logout()">
+            <app-icon name="logout" [size]="14"/> Sair da conta
+          </button>
+        </section>
+
+        <section class="card card-pad danger-zone">
+          <div class="card-head"><h2>Zona de risco</h2></div>
+          <p class="muted small">
+            Excluir a conta remove permanentemente transações, contas, metas e conversas.
+          </p>
+          <button class="btn btn-danger btn-sm" type="button" (click)="deleteAccount()" [disabled]="deleting()">
+            @if (deleting()) { Excluindo... } @else { Excluir minha conta }
+          </button>
+        </section>
+      </aside>
+    </div>
+  }
+</div>

@@ -1,0 +1,112 @@
+<div class="auth-page">
+  <section class="auth-aside">
+    <a class="auth-brand" routerLink="/login">
+      <span class="brand-mark"><app-icon name="leaf" [size]="23" [strokeWidth]="2"/></span>
+      <span class="brand-name">FinAssist <b>AI</b></span>
+    </a>
+
+    <div class="aside-copy">
+      <span class="eyebrow"><app-icon name="sparkles" [size]="14"/> Comece em poucos minutos</span>
+      <h1>Um novo jeito de<br/><span>cuidar do seu dinheiro.</span></h1>
+      <p>Registre sua vida financeira, defina objetivos e receba orientação prática todos os dias.</p>
+
+      <ul class="feature-list">
+        <li><span><app-icon name="list" [size]="17"/></span> Transações, contas e categorias organizadas</li>
+        <li><span><app-icon name="target" [size]="17"/></span> Metas com progresso e quanto guardar por mês</li>
+        <li><span><app-icon name="bot" [size]="17"/></span> Respostas baseadas nos seus dados, sem achismo</li>
+      </ul>
+    </div>
+
+    <div class="preview-card">
+      <div class="preview-head">
+        <div>
+          <small>Meta · Viagem dos Sonhos</small>
+          <strong>30% concluída</strong>
+        </div>
+        <span class="preview-chip"><app-icon name="flag" [size]="13"/> R$ 1.200</span>
+      </div>
+      <div class="progress" style="height: 9px; margin-top: 18px">
+        <span style="width: 30%; background: linear-gradient(90deg, #48d890, #88d048)"></span>
+      </div>
+      <div class="preview-foot" style="margin-top: 14px">
+        <span>Faltam R$ 2.800</span>
+        <span style="margin-left: auto">R$ 466,67/mês</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="auth-main">
+    <div class="auth-box">
+      <div class="auth-head">
+        <h2>Criar sua conta</h2>
+        <p>Leva menos de um minuto. Sem cartão de crédito.</p>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()" class="auth-form" novalidate>
+        @if (error()) {
+          <div class="form-alert">
+            <app-icon name="alert-triangle" [size]="17"/>
+            <span>{{ error() }}</span>
+          </div>
+        }
+
+        <div class="field">
+          <label for="name">Nome completo</label>
+          <div class="input-wrap">
+            <app-icon name="user" [size]="17"/>
+            <input id="name" type="text" class="input" formControlName="name"
+                   autocomplete="name" placeholder="Como podemos te chamar?"/>
+          </div>
+          @if (form.controls.name.touched && form.controls.name.invalid) {
+            <span class="field-error">Informe seu nome.</span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="email">E-mail</label>
+          <div class="input-wrap">
+            <app-icon name="mail" [size]="17"/>
+            <input id="email" type="email" class="input" formControlName="email"
+                   autocomplete="email" placeholder="voce@exemplo.com"/>
+          </div>
+          @if (form.controls.email.touched && form.controls.email.invalid) {
+            <span class="field-error">Informe um e-mail válido.</span>
+          }
+        </div>
+
+        <div class="form-grid" style="gap: 14px">
+          <div class="field">
+            <label for="password">Senha</label>
+            <div class="input-wrap">
+              <app-icon name="lock" [size]="17"/>
+              <input id="password" type="password" class="input" formControlName="password"
+                     autocomplete="new-password" placeholder="Mínimo 8 caracteres"/>
+            </div>
+            @if (form.controls.password.touched && form.controls.password.invalid) {
+              <span class="field-error">Use ao menos 8 caracteres.</span>
+            }
+          </div>
+          <div class="field">
+            <label for="confirm">Confirmar senha</label>
+            <div class="input-wrap">
+              <app-icon name="lock" [size]="17"/>
+              <input id="confirm" type="password" class="input" formControlName="confirm"
+                     autocomplete="new-password" placeholder="Repita a senha"/>
+            </div>
+            @if (form.errors?.['mismatch'] && form.controls.confirm.touched) {
+              <span class="field-error">As senhas não coincidem.</span>
+            }
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary auth-submit" [disabled]="loading()">
+          @if (loading()) { Criando conta... } @else { Criar conta <app-icon name="arrow-right" [size]="17"/> }
+        </button>
+
+        <p class="auth-switch">Já possui conta? <a routerLink="/login">Entrar</a></p>
+      </form>
+
+      <p class="auth-legal">Ao criar a conta você concorda com o uso dos dados para gerar seus insights financeiros.</p>
+    </div>
+  </section>
+</div>

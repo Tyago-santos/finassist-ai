@@ -1,0 +1,102 @@
+<div class="auth-page">
+  <section class="auth-aside">
+    <a class="auth-brand" routerLink="/login">
+      <span class="brand-mark"><app-icon name="leaf" [size]="23" [strokeWidth]="2"/></span>
+      <span class="brand-name">FinAssist <b>AI</b></span>
+    </a>
+
+    <div class="aside-copy">
+      <span class="eyebrow"><app-icon name="sparkles" [size]="14"/> Inteligência financeira pessoal</span>
+      <h1>Clareza para decidir,<br/><span>liberdade para realizar.</span></h1>
+      <p>Organize contas, acompanhe metas e converse com um assistente que entende os seus números.</p>
+
+      <ul class="feature-list">
+        <li><span><app-icon name="bar-chart" [size]="17"/></span> Dashboard completo com evolução e categorias</li>
+        <li><span><app-icon name="target" [size]="17"/></span> Orçamentos, metas e planejamento de compras</li>
+        <li><span><app-icon name="bot" [size]="17"/></span> Assistente IA conectado aos seus dados reais</li>
+      </ul>
+    </div>
+
+    <div class="preview-card">
+      <div class="preview-head">
+        <div>
+          <small>Saldo total</small>
+          <strong>R$ 8.450,00</strong>
+        </div>
+        <span class="preview-chip"><app-icon name="trending-up" [size]="13"/> +59,4%</span>
+      </div>
+      <div class="preview-bars">
+        <span style="height: 38%"></span>
+        <span style="height: 54%"></span>
+        <span style="height: 46%"></span>
+        <span style="height: 68%"></span>
+        <span style="height: 61%"></span>
+        <span style="height: 88%"></span>
+      </div>
+      <div class="preview-foot">
+        <span><i class="dot income"></i> Receitas</span>
+        <span><i class="dot expense"></i> Despesas</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="auth-main">
+    <div class="auth-box">
+      <div class="auth-head">
+        <h2>Bem-vindo de volta</h2>
+        <p>Entre para continuar cuidando do seu dinheiro.</p>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()" class="auth-form" novalidate>
+        @if (error()) {
+          <div class="form-alert">
+            <app-icon name="alert-triangle" [size]="17"/>
+            <span>{{ error() }}</span>
+          </div>
+        }
+
+        <div class="field">
+          <label for="email">E-mail</label>
+          <div class="input-wrap">
+            <app-icon name="mail" [size]="17"/>
+            <input id="email" type="email" class="input" formControlName="email"
+                   autocomplete="email" placeholder="voce@exemplo.com"/>
+          </div>
+          @if (form.controls.email.touched && form.controls.email.invalid) {
+            <span class="field-error">Informe um e-mail válido.</span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="password">Senha</label>
+          <div class="input-wrap">
+            <app-icon name="lock" [size]="17"/>
+            <input id="password" [type]="showPassword() ? 'text' : 'password'" class="input"
+                   formControlName="password" autocomplete="current-password" placeholder="Sua senha"/>
+            <button type="button" class="reveal" (click)="showPassword.set(!showPassword())"
+                    [attr.aria-label]="showPassword() ? 'Ocultar senha' : 'Mostrar senha'">
+              <app-icon [name]="showPassword() ? 'eye-off' : 'eye'" [size]="16"/>
+            </button>
+          </div>
+          @if (form.controls.password.touched && form.controls.password.invalid) {
+            <span class="field-error">A senha deve ter ao menos 8 caracteres.</span>
+          }
+        </div>
+
+        <button type="submit" class="btn btn-primary auth-submit" [disabled]="loading()">
+          @if (loading()) { Entrando... } @else { Entrar <app-icon name="arrow-right" [size]="17"/> }
+        </button>
+
+        <div class="divider"><span>ou</span></div>
+
+        <button type="button" class="btn btn-ghost demo-btn" (click)="demo()" [disabled]="loading()">
+          <app-icon name="sparkles" [size]="16"/> Entrar com a conta demonstração
+        </button>
+
+        <p class="auth-switch">Ainda não tem conta? <a routerLink="/register">Criar conta gratuita</a></p>
+      </form>
+
+      <p class="auth-legal">Seus dados ficam isolados por usuário e protegidos com autenticação JWT.</p>
+    </div>
+  </section>
+</div>

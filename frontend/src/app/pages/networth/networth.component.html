@@ -1,0 +1,143 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1>Patrimônio</h1>
+      <p>Acompanhe ativos, passivos e a evolução do seu patrimônio líquido.</p>
+    </div>
+    <div class="page-actions">
+      <button class="btn btn-ghost" type="button" (click)="openCreate('liability')">
+        <app-icon name="plus" [size]="16"/> Passivo
+      </button>
+      <button class="btn btn-primary" type="button" (click)="openCreate('asset')">
+        <app-icon name="plus" [size]="17"/> Ativo
+      </button>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <div class="skeleton" style="height: 320px; border-radius: 16px"></div>
+  } @else if (data(); as net) {
+    <section class="net-summary">
+      <div class="card stat">
+        <span class="stat-icon assets"><app-icon name="trending-up" [size]="20"/></span>
+        <div><span class="muted small">Total de ativos</span><strong>{{ formatBRL(net.totalAssets) }}</strong>
+          <span class="muted tiny">Contas: {{ formatBRL(net.cashAndAccounts) }}</span></div>
+      </div>
+      <div class="card stat">
+        <span class="stat-icon liabilities"><app-icon name="trending-down" [size]="20"/></span>
+        <div><span class="muted small">Total de passivos</span><strong>{{ formatBRL(net.totalLiabilities) }}</strong>
+          <span class="muted tiny">Dívidas: {{ formatBRL(net.debts) }}</span></div>
+      </div>
+      <div class="card stat net">
+        <span class="stat-icon net-worth"><app-icon name="landmark" [size]="20"/></span>
+        <div><span class="muted small">Patrimônio líquido</span><strong>{{ formatBRL(net.netWorth) }}</strong>
+          <span class="muted tiny">Ativos menos passivos</span></div>
+      </div>
+    </section>
+
+    <div class="net-grid">
+      <section class="card card-pad">
+        <div class="card-head">
+          <h2>Ativos</h2>
+          <button class="btn btn-ghost btn-sm" type="button" (click)="openCreate('asset')">
+            <app-icon name="plus" [size]="14"/> Adicionar
+          </button>
+        </div>
+        @if (net.assets.length === 0) {
+          <app-empty-state icon="landmark" title="Nenhum ativo cadastrado"
+                           description="Adicione imóveis, investimentos e outros bens."/>
+        } @else {
+          <div class="asset-list">
+            @for (asset of net.assets; track asset.id) {
+              <article class="asset-row">
+                <span class="asset-icon"><app-icon name="briefcase" [size]="16"/></span>
+                <div class="grow">
+                  <strong>{{ asset.name }}</strong>
+                  <span class="muted tiny">{{ typeLabel(asset.type) }}{{ asset.notes ? ' · ' + asset.notes : '' }}</span>
+                </div>
+                <strong class="positive">{{ formatBRL(asset.value) }}</strong>
+                <button class="icon-btn small" type="button" (click)="remove(asset, 'asset')" aria-label="Remover">
+                  <app-icon name="trash" [size]="14"/>
+                </button>
+              </article>
+            }
+          </div>
+        }
+      </section>
+
+      <section class="card card-pad">
+        <div class="card-head">
+          <h2>Passivos</h2>
+          <button class="btn btn-ghost btn-sm" type="button" (click)="openCreate('liability')">
+            <app-icon name="plus" [size]="14"/> Adicionar
+          </button>
+        </div>
+        @if (net.liabilities.length === 0) {
+          <app-empty-state icon="credit-card" title="Nenhum passivo cadastrado"
+                           description="Adicione financiamentos e outras obrigações."/>
+        } @else {
+          <div class="asset-list">
+            @for (liability of net.liabilities; track liability.id) {
+              <article class="asset-row">
+                <span class="asset-icon liability"><app-icon name="credit-card" [size]="16"/></span>
+                <div class="grow">
+                  <strong>{{ liability.name }}</strong>
+                  <span class="muted tiny">{{ typeLabel(liability.type) }}{{ liability.notes ? ' · ' + liability.notes : '' }}</span>
+                </div>
+                <strong class="negative">{{ formatBRL(liability.value) }}</strong>
+                <button class="icon-btn small" type="button" (click)="remove(liability, 'liability')" aria-label="Remover">
+                  <app-icon name="trash" [size]="14"/>
+                </button>
+              </article>
+            }
+          </div>
+        }
+      </section>
+    </div>
+  }
+</div>
+
+@if (modalOpen()) {
+  <app-modal [title]="kind() === 'asset' ? 'Novo ativo' : 'Novo passivo'"
+             [subtitle]="kind() === 'asset' ? 'Bens e investimentos que somam ao patrimônio.' : 'Obrigações que reduzem o patrimônio.'"
+             (close)="modalOpen.set(false)">
+    <form [formGroup]="form" (ngSubmit)="save()" class="modal-body" novalidate>
+      <div class="form-grid">
+        <div class="field full">
+          <label for="name">Nome</label>
+          <input id="name" class="input" formControlName="name"
+                 [placeholder]="kind() === 'asset' ? 'Ex.: Apartamento' : 'Ex.: Financiamento do carro'"/>
+        </div>
+        <div class="field">
+          <label for="type">Tipo</label>
+          <select id="type" class="select" formControlName="type">
+            @if (kind() === 'asset') {
+              <option value="PROPERTY">Imóvel</option>
+              <option value="INVESTMENT">Investimento</option>
+              <option value="VEHICLE">Veículo</option>
+              <option value="OTHER">Outro</option>
+            } @else {
+              <option value="LOAN">Empréstimo</option>
+              <option value="FINANCING">Financiamento</option>
+              <option value="OTHER">Outro</option>
+            }
+          </select>
+        </div>
+        <div class="field">
+          <label for="value">Valor</label>
+          <input id="value" class="input" type="number" step="0.01" min="0" formControlName="value"/>
+        </div>
+        <div class="field full">
+          <label for="notes">Observações</label>
+          <input id="notes" class="input" formControlName="notes" placeholder="Opcional"/>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" (click)="modalOpen.set(false)">Cancelar</button>
+        <button class="btn btn-primary" type="submit" [disabled]="saving()">
+          @if (saving()) { Salvando... } @else { Salvar }
+        </button>
+      </div>
+    </form>
+  </app-modal>
+}

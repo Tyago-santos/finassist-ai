@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: finassist-postgres
+    environment:
+      POSTGRES_DB: finassist
+      POSTGRES_USER: finassist
+      POSTGRES_PASSWORD: finassist
+    ports:
+      - "5432:5432"
+    volumes:
+      - finassist-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U finassist -d finassist"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  finassist-pgdata:

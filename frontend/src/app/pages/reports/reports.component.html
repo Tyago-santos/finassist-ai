@@ -1,0 +1,130 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1>Relatórios</h1>
+      <p>Uma leitura mensal completa das suas receitas, despesas e categorias.</p>
+    </div>
+    <div class="page-actions">
+      <label class="month-picker">
+        <app-icon name="calendar" [size]="16"/>
+        <input type="month" [value]="month()" (change)="changeMonth($any($event.target).value)"/>
+      </label>
+      <button class="btn btn-primary" type="button" (click)="export()" [disabled]="exporting()">
+        <app-icon name="download" [size]="16"/>
+        @if (exporting()) { Exportando... } @else { Exportar CSV }
+      </button>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <div class="skeleton" style="height: 360px; border-radius: 16px"></div>
+  } @else if (report(); as data) {
+    <section class="report-summary">
+      <div class="card stat">
+        <span class="stat-icon income"><app-icon name="arrow-down-left" [size]="20"/></span>
+        <div><span class="muted small">Receitas</span><strong>{{ formatBRL(data.income) }}</strong>
+          <span class="tiny" [class.positive]="data.incomeChangePercentage >= 0" [class.negative]="data.incomeChangePercentage < 0">
+            {{ percent(data.incomeChangePercentage) }} vs. mês anterior</span></div>
+      </div>
+      <div class="card stat">
+        <span class="stat-icon expense"><app-icon name="arrow-up-right" [size]="20"/></span>
+        <div><span class="muted small">Despesas</span><strong>{{ formatBRL(data.expense) }}</strong>
+          <span class="tiny" [class.positive]="data.expenseChangePercentage <= 0" [class.negative]="data.expenseChangePercentage > 0">
+            {{ percent(data.expenseChangePercentage) }} vs. mês anterior</span></div>
+      </div>
+      <div class="card stat">
+        <span class="stat-icon result"><app-icon name="piggy-bank" [size]="20"/></span>
+        <div><span class="muted small">Resultado</span>
+          <strong [class.negative]="data.result < 0">{{ formatBRL(data.result) }}</strong>
+          <span class="tiny muted">{{ percent(data.savingsRate) }} da renda</span></div>
+      </div>
+      <div class="card stat">
+        <span class="stat-icon count"><app-icon name="list" [size]="20"/></span>
+        <div><span class="muted small">Movimentações</span><strong>{{ data.transactionCount }}</strong>
+          <span class="tiny muted">{{ data.label }}</span></div>
+      </div>
+    </section>
+
+    <div class="report-grid">
+      <section class="card card-pad">
+        <div class="card-head">
+          <div>
+            <h2>Despesas por categoria</h2>
+            <p class="muted small">{{ formatMonth(data.month) }}</p>
+          </div>
+          <span class="badge muted-badge">{{ data.categories.length }} categorias</span>
+        </div>
+
+        @if (data.categories.length === 0) {
+          <app-empty-state icon="tags" title="Sem despesas no período"
+                           description="Não há despesas registradas para este mês."/>
+        } @else {
+          <div class="category-report">
+            @for (category of data.categories; track category.name) {
+              <div class="report-row">
+                <span class="report-icon" [style.background]="(category.color || '#48d890') + '1c'"
+                      [style.color]="category.color || '#48d890'">
+                  <app-icon [name]="category.icon || 'tag'" [size]="16"/>
+                </span>
+                <div class="report-info">
+                  <div class="report-line">
+                    <strong>{{ category.name }}</strong>
+                    <span class="muted small">{{ category.count }} lançamento(s)</span>
+                    <span class="report-value">{{ formatBRL(category.total) }}</span>
+                    <span class="report-percent">{{ percent(category.percentage) }}</span>
+                  </div>
+                  <div class="report-bar">
+                    <span [style.width.%]="barWidth(category.percentage)"
+                          [style.background]="category.color || 'var(--primary)'"></span>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </section>
+
+      <aside class="col gap-14">
+        <section class="card card-pad">
+          <div class="card-head"><h2>Comparação mensal</h2></div>
+          <div class="comparison">
+            <div class="comparison-row">
+              <span class="muted small">Receitas do mês anterior</span>
+              <strong>{{ formatBRL(data.previousIncome) }}</strong>
+            </div>
+            <div class="comparison-row">
+              <span class="muted small">Despesas do mês anterior</span>
+              <strong>{{ formatBRL(data.previousExpense) }}</strong>
+            </div>
+            <div class="comparison-row">
+              <span class="muted small">Variação das receitas</span>
+              <strong [class.positive]="data.incomeChangePercentage >= 0" [class.negative]="data.incomeChangePercentage < 0">
+                {{ percent(data.incomeChangePercentage) }}</strong>
+            </div>
+            <div class="comparison-row">
+              <span class="muted small">Variação das despesas</span>
+              <strong [class.positive]="data.expenseChangePercentage <= 0" [class.negative]="data.expenseChangePercentage > 0">
+                {{ percent(data.expenseChangePercentage) }}</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="card card-pad report-tip">
+          <span class="tip-icon"><app-icon name="sparkles" [size]="18"/></span>
+          <div>
+            <strong>Leitura rápida</strong>
+            <p class="muted small">
+              @if (data.result >= 0) {
+                Você fechou o mês com resultado positivo de {{ formatBRL(data.result) }}.
+                Manter esse ritmo fortalece sua reserva e suas metas.
+              } @else {
+                O mês fechou negativo em {{ formatBRL(data.result) }}.
+                Revise as categorias com maior peso antes de assumir novos compromissos.
+              }
+            </p>
+          </div>
+        </section>
+      </aside>
+    </div>
+  }
+</div>

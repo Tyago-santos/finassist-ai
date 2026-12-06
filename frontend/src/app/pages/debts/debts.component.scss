@@ -1,0 +1,111 @@
+.page { padding-top: 26px; }
+
+.debt-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+  margin-bottom: 16px;
+}
+
+.stat {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 16px 18px;
+
+  strong { display: block; font-size: 20px; letter-spacing: -0.02em; margin-top: 1px; }
+}
+
+.stat-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: rgba(239, 90, 90, 0.1);
+  color: #ff8585;
+  flex: none;
+
+  &.monthly { background: rgba(240, 180, 41, 0.11); color: var(--amber); }
+  &.active { background: rgba(92, 200, 255, 0.1); color: #5cc8ff; }
+}
+
+.debt-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.debt-card {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+
+  &.paid { opacity: 0.66; }
+}
+
+.debt-head {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+
+  strong { font-size: 14.5px; display: block; }
+  span.tiny { display: block; margin-top: 1px; }
+}
+
+.debt-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: rgba(239, 90, 90, 0.09);
+  color: #ff8585;
+  flex: none;
+}
+
+.debt-values {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+
+  span { display: block; }
+  strong { display: block; font-size: 19px; letter-spacing: -0.02em; margin-top: 1px; }
+}
+
+.debt-meta { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+.debt-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+
+  .btn { flex: 1; }
+}
+
+.icon-btn.small { width: 32px; height: 32px; border-radius: 8px; }
+
+.simulation-result {
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(72, 216, 144, 0.05);
+  border: 1px solid rgba(72, 216, 144, 0.15);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  p { margin-top: 4px; line-height: 1.45; }
+}
+
+@media (max-width: 980px) {
+  .debt-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 680px) {
+  .debt-summary { grid-template-columns: 1fr; }
+}

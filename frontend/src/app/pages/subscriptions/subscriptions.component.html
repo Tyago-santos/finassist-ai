@@ -1,0 +1,166 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1>Assinaturas</h1>
+      <p>Controle os serviços recorrentes e saiba o impacto no seu ano.</p>
+    </div>
+    <div class="page-actions">
+      <button class="btn btn-primary" type="button" (click)="openCreate()">
+        <app-icon name="plus" [size]="17"/> Nova assinatura
+      </button>
+    </div>
+  </header>
+
+  <section class="sub-summary">
+    <div class="card stat">
+      <span class="stat-icon"><app-icon name="repeat" [size]="20"/></span>
+      <div><span class="muted small">Assinaturas ativas</span><strong>{{ active().length }}</strong></div>
+    </div>
+    <div class="card stat">
+      <span class="stat-icon monthly"><app-icon name="calendar" [size]="20"/></span>
+      <div><span class="muted small">Custo mensal</span><strong>{{ formatBRL(monthlyTotal()) }}</strong></div>
+    </div>
+    <div class="card stat">
+      <span class="stat-icon annual"><app-icon name="trending-up" [size]="20"/></span>
+      <div><span class="muted small">Custo anual</span><strong>{{ formatBRL(annualTotal()) }}</strong></div>
+    </div>
+  </section>
+
+  <section class="card card-pad">
+    @if (loading()) {
+      <div class="skeleton" style="height: 260px; border-radius: 14px"></div>
+    } @else if (subscriptions().length === 0) {
+      <app-empty-state icon="repeat" title="Nenhuma assinatura cadastrada"
+                       description="Adicione streaming, academia e outros serviços recorrentes.">
+        <button class="btn btn-primary btn-sm" type="button" (click)="openCreate()">Criar assinatura</button>
+      </app-empty-state>
+    } @else {
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+          <tr>
+            <th>Serviço</th>
+            <th>Categoria</th>
+            <th>Cobrança</th>
+            <th>Próxima</th>
+            <th>Status</th>
+            <th class="text-right">Mensal</th>
+            <th class="text-right">Anual</th>
+            <th></th>
+          </tr>
+          </thead>
+          <tbody>
+            @for (subscription of subscriptions(); track subscription.id) {
+              <tr [class.cancelled]="subscription.status === 'CANCELLED'">
+                <td>
+                  <div class="sub-name">
+                    <span class="sub-icon"><app-icon name="repeat" [size]="16"/></span>
+                    <strong>{{ subscription.name }}</strong>
+                  </div>
+                </td>
+                <td class="muted">{{ subscription.categoryName || 'Sem categoria' }}</td>
+                <td class="muted">{{ frequencyLabel(subscription.frequency) }} · dia {{ subscription.billingDay }}</td>
+                <td class="muted">{{ formatDate(subscription.nextBillingDate) }}</td>
+                <td>
+                  <span class="badge" [class.ok]="subscription.status === 'ACTIVE'"
+                        [class.muted-badge]="subscription.status === 'CANCELLED'">
+                    {{ subscription.status === 'ACTIVE' ? 'Ativa' : 'Cancelada' }}
+                  </span>
+                </td>
+                <td class="text-right strong">{{ formatBRL(subscription.monthlyCost) }}</td>
+                <td class="text-right muted">{{ formatBRL(subscription.annualCost) }}</td>
+                <td>
+                  <div class="row-actions">
+                    <button class="icon-btn small" type="button" (click)="openEdit(subscription)" aria-label="Editar">
+                      <app-icon name="edit" [size]="15"/>
+                    </button>
+                    @if (subscription.status === 'ACTIVE') {
+                      <button class="icon-btn small" type="button" (click)="cancel(subscription)"
+                              aria-label="Cancelar">
+                        <app-icon name="x" [size]="15"/>
+                      </button>
+                    } @else {
+                      <button class="icon-btn small" type="button" (click)="remove(subscription)"
+                              aria-label="Excluir">
+                        <app-icon name="trash" [size]="15"/>
+                      </button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>
+
+@if (modalOpen()) {
+  <app-modal [title]="editing() ? 'Editar assinatura' : 'Nova assinatura'"
+             subtitle="O custo mensal e anual é calculado automaticamente."
+             (close)="modalOpen.set(false)">
+    <form [formGroup]="form" (ngSubmit)="save()" class="modal-body" novalidate>
+      <div class="form-grid">
+        <div class="field full">
+          <label for="name">Serviço</label>
+          <input id="name" class="input" formControlName="name" placeholder="Ex.: Netflix"/>
+        </div>
+
+        <div class="field">
+          <label for="amount">Valor</label>
+          <input id="amount" class="input" type="number" step="0.01" min="0.01" formControlName="amount"/>
+        </div>
+
+        <div class="field">
+          <label for="frequency">Frequência</label>
+          <select id="frequency" class="select" formControlName="frequency">
+            <option value="MONTHLY">Mensal</option>
+            <option value="WEEKLY">Semanal</option>
+            <option value="YEARLY">Anual</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="billingDay">Dia da cobrança</label>
+          <input id="billingDay" class="input" type="number" min="1" max="31" formControlName="billingDay"/>
+        </div>
+
+        <div class="field">
+          <label for="status">Status</label>
+          <select id="status" class="select" formControlName="status">
+            <option value="ACTIVE">Ativa</option>
+            <option value="CANCELLED">Cancelada</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="category">Categoria</label>
+          <select id="category" class="select" formControlName="categoryId">
+            <option value="">Sem categoria</option>
+            @for (category of categories(); track category.id) {
+              <option [value]="category.id">{{ category.name }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="account">Conta</label>
+          <select id="account" class="select" formControlName="accountId">
+            <option value="">Sem conta</option>
+            @for (account of accounts(); track account.id) {
+              <option [value]="account.id">{{ account.name }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" (click)="modalOpen.set(false)">Cancelar</button>
+        <button class="btn btn-primary" type="submit" [disabled]="saving()">
+          @if (saving()) { Salvando... } @else { Salvar assinatura }
+        </button>
+      </div>
+    </form>
+  </app-modal>
+}

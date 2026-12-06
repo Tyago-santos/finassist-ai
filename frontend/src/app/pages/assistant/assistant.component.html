@@ -1,0 +1,80 @@
+<div class="assistant-page">
+  <section class="chat-shell card">
+    <div class="chat-panel">
+      <header class="chat-head">
+        <span class="bot-avatar"><app-icon name="bot" [size]="20"/></span>
+        <div class="grow">
+          <strong>{{ active()?.title || 'FinAssist AI' }}</strong>
+          <span class="muted tiny"><i class="status-dot"></i> Conectado aos seus dados</span>
+        </div>
+        <span class="badge ok privacy"><app-icon name="lock" [size]="12"/> Dados isolados por usuário</span>
+        @if (active()) {
+          <button class="icon-btn" type="button" (click)="removeActive($event)" aria-label="Excluir conversa">
+            <app-icon name="trash" [size]="16"/>
+          </button>
+        }
+      </header>
+
+      <div class="messages" #messagesEl>
+        @if (loadingMessages()) {
+          <div class="skeleton" style="height: 90px; width: 60%; margin-bottom: 12px"></div>
+          <div class="skeleton" style="height: 70px; width: 48%; margin-left: auto"></div>
+        } @else if (messages().length === 0) {
+          <div class="chat-welcome">
+            <span class="welcome-bot"><app-icon name="bot" [size]="30"/></span>
+            <h2>Como posso ajudar com suas finanças?</h2>
+            <p class="muted">Pergunte sobre gastos, orçamentos, metas, dívidas ou peça uma simulação.</p>
+            <div class="suggestion-grid">
+              @for (suggestion of suggestions; track suggestion) {
+                <button type="button" class="suggestion-card" (click)="askSuggestion(suggestion)">
+                  <app-icon name="sparkles" [size]="14"/>
+                  <span>{{ suggestion }}</span>
+                </button>
+              }
+            </div>
+          </div>
+        } @else {
+          @for (message of messages(); track message.id) {
+            <div class="message" [class.user]="message.role === 'USER'">
+              @if (message.role === 'ASSISTANT') {
+                <span class="msg-avatar"><app-icon name="bot" [size]="16"/></span>
+              }
+              <div class="bubble-wrap">
+                <div class="bubble">{{ message.content }}</div>
+                @if (message.toolsUsed.length) {
+                  <div class="tools">
+                    @for (tool of message.toolsUsed; track tool) {
+                      <span class="tool-chip"><app-icon name="check" [size]="11"/> {{ toolLabel(tool) }}</span>
+                    }
+                  </div>
+                }
+              </div>
+              @if (message.role === 'USER') {
+                <span class="msg-avatar user-avatar"><app-icon name="user" [size]="15"/></span>
+              }
+            </div>
+          }
+
+          @if (sending()) {
+            <div class="message">
+              <span class="msg-avatar"><app-icon name="bot" [size]="16"/></span>
+              <div class="bubble typing"><span></span><span></span><span></span></div>
+            </div>
+          }
+        }
+      </div>
+
+      <form class="composer" (submit)="$event.preventDefault(); send()">
+        <input [formControl]="question" placeholder="Pergunte sobre suas finanças..."
+               aria-label="Mensagem para o assistente"/>
+        <button type="submit" class="composer-send" [disabled]="sending() || !question.value.trim()"
+                aria-label="Enviar mensagem">
+          <app-icon name="send" [size]="17"/>
+        </button>
+      </form>
+      <p class="composer-hint muted tiny">
+        Respostas geradas com base nos seus registros. Confirme valores antes de tomar decisões.
+      </p>
+    </div>
+  </section>
+</div>

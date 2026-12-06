@@ -1,0 +1,194 @@
+.page { padding-top: 26px; }
+
+.planning-tabs {
+  margin-bottom: 16px;
+  display: inline-flex;
+
+  button { display: inline-flex; align-items: center; gap: 6px; }
+}
+
+.planning-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 15px;
+  align-items: start;
+}
+
+.emergency-card { display: flex; flex-direction: column; gap: 14px; }
+
+.emergency-value {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+
+  strong { font-size: 30px; letter-spacing: -0.03em; }
+}
+
+.emergency-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+
+  > div {
+    padding: 11px 12px;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.022);
+    border: 1px solid var(--border);
+  }
+
+  span { display: block; }
+  strong { display: block; font-size: 16px; margin-top: 2px; }
+}
+
+.essential-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.chips { display: flex; flex-wrap: wrap; gap: 7px; }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--text-soft);
+}
+
+.insight-box {
+  display: flex;
+  gap: 8px;
+  padding: 11px 12px;
+  border-radius: 10px;
+  background: rgba(92, 200, 255, 0.05);
+  border: 1px solid rgba(92, 200, 255, 0.14);
+  color: var(--text-soft);
+  font-size: 11.5px;
+  line-height: 1.45;
+  margin-top: 14px;
+
+  app-icon { color: #5cc8ff; flex: none; margin-top: 1px; }
+}
+
+.purchase-result {
+  padding: 15px;
+  border-radius: 13px;
+  background: rgba(240, 180, 41, 0.05);
+  border: 1px solid rgba(240, 180, 41, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+
+  &.feasible {
+    background: rgba(72, 216, 144, 0.05);
+    border-color: rgba(72, 216, 144, 0.16);
+  }
+}
+
+.purchase-name { font-size: 17px; letter-spacing: -0.01em; }
+
+.purchase-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+
+  span { display: block; }
+  strong { display: block; font-size: 15px; margin-top: 1px; }
+}
+
+.saved-plans {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+
+  h3 { font-size: 14px; margin-bottom: 10px; }
+}
+
+.saved-plan {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.02);
+  margin-bottom: 7px;
+
+  strong { display: block; font-size: 12.5px; }
+  span { display: block; }
+}
+
+.journal-analysis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+  margin-bottom: 15px;
+}
+
+.stat {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 16px 18px;
+
+  strong { display: block; font-size: 20px; letter-spacing: -0.02em; margin: 1px 0; }
+  span.tiny { display: block; }
+}
+
+.stat-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  flex: none;
+
+  &.planned { background: rgba(72, 216, 144, 0.11); color: var(--primary); }
+  &.unplanned { background: rgba(239, 90, 90, 0.1); color: #ff8585; }
+}
+
+.journal-list { display: flex; flex-direction: column; gap: 8px; }
+
+.journal-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 11px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.018);
+
+  strong { display: block; font-size: 13px; }
+  span { display: block; margin-top: 1px; }
+  p { margin-top: 4px; line-height: 1.45; }
+}
+
+.journal-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-top: 5px;
+  flex: none;
+  background: var(--red);
+
+  &.planned { background: var(--primary); }
+}
+
+.icon-btn.small { width: 30px; height: 30px; border-radius: 8px; }
+
+@media (max-width: 1020px) {
+  .planning-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 620px) {
+  .journal-analysis { grid-template-columns: 1fr; }
+  .emergency-stats { grid-template-columns: 1fr; }
+  .planning-tabs { display: flex; width: 100%; overflow-x: auto; }
+}
