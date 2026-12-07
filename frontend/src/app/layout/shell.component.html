@@ -5,46 +5,50 @@
       <span class="brand-name">FinAssist <b>AI</b></span>
     </a>
 
-    <form class="side-search" (submit)="search($event)">
-      <app-icon name="search" [size]="16"/>
-      <input [formControl]="searchControl" placeholder="Buscar..."
-             aria-label="Buscar por transações e categorias"/>
-    </form>
-
     <nav class="nav">
       @for (item of nav; track item.path) {
-        <a class="nav-item" [routerLink]="item.path" routerLinkActive="active"
+        <a class="nav-item" [class.featured]="item.featured" [routerLink]="item.path" routerLinkActive="active"
            (click)="menuOpen.set(false)">
           <app-icon [name]="item.icon" [size]="19"/>
           <span>{{ item.label }}</span>
+          @if (item.featured) {
+            <span class="nav-pill">IA</span>
+          }
         </a>
       }
     </nav>
 
     <div class="sidebar-footer">
-      <div class="sidebar-actions">
-        <button class="icon-btn" type="button" (click)="theme.toggle()"
-                [attr.aria-label]="theme.theme() === 'dark' ? 'Ativar tema claro' : 'Ativar tema escuro'"
-                [title]="theme.theme() === 'dark' ? 'Tema claro' : 'Tema escuro'">
-          <app-icon [name]="theme.theme() === 'dark' ? 'sun' : 'moon'" [size]="18"/>
-        </button>
-        <button class="icon-btn notification" type="button" aria-label="Notificações" title="Notificações">
-          <app-icon name="bell" [size]="18"/>
-          <span class="notification-dot"></span>
-        </button>
-        <button class="icon-btn" type="button" (click)="logout()" aria-label="Sair da conta" title="Sair da conta">
-          <app-icon name="logout" [size]="18"/>
+      <div class="profile-menu" [class.open]="profileOpen()">
+        <div class="profile-toolkit" id="profile-toolkit" role="toolbar" aria-label="Ações da conta">
+          <button class="toolkit-btn" type="button" (click)="theme.toggle()"
+                  [attr.aria-label]="theme.theme() === 'dark' ? 'Ativar tema claro' : 'Ativar tema escuro'">
+            <app-icon [name]="theme.theme() === 'dark' ? 'sun' : 'moon'" [size]="18"/>
+            <span class="toolkit-label">Tema</span>
+          </button>
+          <button class="toolkit-btn" type="button" aria-label="Notificações">
+            <span class="toolkit-icon">
+              <app-icon name="bell" [size]="18"/>
+              <span class="notification-dot"></span>
+            </span>
+            <span class="toolkit-label">Alertas</span>
+          </button>
+          <button class="toolkit-btn danger" type="button" (click)="logout()" aria-label="Sair da conta">
+            <app-icon name="logout" [size]="18"/>
+            <span class="toolkit-label">Sair</span>
+          </button>
+        </div>
+
+        <button class="profile-mini" type="button" (click)="profileOpen.set(!profileOpen())"
+                [attr.aria-expanded]="profileOpen()" aria-haspopup="true" aria-controls="profile-toolkit">
+          <span class="avatar">{{ initials(auth.user()?.name || 'FA') }}</span>
+          <span class="profile-meta">
+            <strong>{{ auth.user()?.name }}</strong>
+            <small>{{ auth.user()?.email }}</small>
+          </span>
+          <app-icon name="chevron-right" [size]="15"/>
         </button>
       </div>
-
-      <a class="profile-mini" routerLink="/settings" (click)="menuOpen.set(false)">
-        <span class="avatar">{{ initials(auth.user()?.name || 'FA') }}</span>
-        <span class="profile-meta">
-          <strong>{{ auth.user()?.name }}</strong>
-          <small>{{ auth.user()?.email }}</small>
-        </span>
-        <app-icon name="chevron-right" [size]="15"/>
-      </a>
     </div>
   </aside>
 

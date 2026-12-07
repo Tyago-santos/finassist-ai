@@ -18,7 +18,7 @@ public class OpenApiConfig {
                 .info(new Info()
                         .title("FinAssist AI API")
                         .version("1.0.0")
-                        .description("API de gestão financeira pessoal com assistente consultivo."))
+                        .description("API de gestão financeira pessoal com Agente Fin consultivo."))
                 .addSecurityItem(new SecurityRequirement().addList(scheme))
                 .components(new Components().addSecuritySchemes(scheme,
                         new SecurityScheme().type(SecurityScheme.Type.HTTP).scheme("bearer").bearerFormat("JWT")));

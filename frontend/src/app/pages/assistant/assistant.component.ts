@@ -213,9 +213,9 @@ export class AssistantComponent implements OnInit {
   private scrollToBottom(): void {
     setTimeout(() => {
       const element = this.messagesEl?.nativeElement;
-      if (element) {
-        element.scrollTop = element.scrollHeight;
-      }
+      if (!element) return;
+      const bottom = element.getBoundingClientRect().bottom + window.scrollY;
+      window.scrollTo({ top: Math.max(0, bottom - window.innerHeight + 140), behavior: 'smooth' });
     }, 60);
   }
 }

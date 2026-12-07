@@ -1,6 +1,5 @@
-import { Component, inject, signal } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { Component, ElementRef, HostListener, inject, signal } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 import { ThemeService } from '../core/theme.service';
 import { ToastService } from '../core/toast.service';
@@ -12,12 +11,13 @@ interface NavItem {
   path: string;
   icon: string;
   section?: string;
+  featured?: boolean;
 }
 
 @Component({
   selector: 'app-shell',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, ReactiveFormsModule, IconComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent],
   templateUrl: './shell.component.html',
   styleUrl: './shell.component.scss'
 })
@@ -25,13 +25,14 @@ export class ShellComponent {
   readonly auth = inject(AuthService);
   readonly theme = inject(ThemeService);
   readonly toast = inject(ToastService);
-  private readonly router = inject(Router);
+  private readonly host = inject(ElementRef);
 
   readonly menuOpen = signal(false);
-  readonly searchControl = new FormControl('', { nonNullable: true });
+  readonly profileOpen = signal(false);
   readonly initials = initials;
 
   readonly nav: NavItem[] = [
+    { label: 'Agente Fin', path: '/assistant', icon: 'sparkles', featured: true },
     { label: 'Dashboard', path: '/dashboard', icon: 'home' },
     { label: 'Transações', path: '/transactions', icon: 'list' },
     { label: 'Contas', path: '/accounts', icon: 'wallet' },
@@ -43,19 +44,28 @@ export class ShellComponent {
     { label: 'Planejamento', path: '/planning', icon: 'calendar' },
     { label: 'Patrimônio', path: '/net-worth', icon: 'landmark' },
     { label: 'Relatórios', path: '/reports', icon: 'bar-chart' },
-    { label: 'Assistente IA', path: '/assistant', icon: 'bot' },
     { label: 'Configurações', path: '/settings', icon: 'settings' }
   ];
 
-  search(event: Event): void {
-    event.preventDefault();
-    const term = this.searchControl.value.trim();
-    this.searchControl.setValue('');
-    this.menuOpen.set(false);
-    this.router.navigate(['/transactions'], { queryParams: term ? { search: term } : {} });
+  @HostListener('document:click', ['$event'])
+  closeProfileOnOutsideClick(event: MouseEvent): void {
+    if (!this.profileOpen()) {
+      return;
+    }
+    const target = event.target as Node | null;
+    const menu = this.host.nativeElement.querySelector('.profile-menu') as HTMLElement | null;
+    if (target && menu && !menu.contains(target)) {
+      this.profileOpen.set(false);
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  closeProfileOnEscape(): void {
+    this.profileOpen.set(false);
   }
 
   logout(): void {
+    this.profileOpen.set(false);
     this.auth.logout();
   }
 }

@@ -1,23 +1,23 @@
 .assistant-page {
-  height: calc(100vh - 72px);
-  min-height: 440px;
+  display: flex;
+  min-height: calc(100vh - 72px);
 }
 
 .chat-shell {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  height: 100%;
-  min-height: 0;
-  overflow: hidden;
+  min-height: calc(100vh - 72px);
+  overflow: visible;
 }
 
 .privacy { flex: none; }
 
 .chat-panel {
   display: flex;
+  flex: 1;
   flex-direction: column;
   min-width: 0;
-  min-height: 0;
 }
 
 .chat-head {
@@ -53,13 +53,11 @@
 
 .messages {
   flex: 1;
-  overflow-y: auto;
+  overflow: visible;
   padding: 22px 20px;
   display: flex;
   flex-direction: column;
   gap: 16px;
-  min-height: 0;
-  scroll-behavior: smooth;
 }
 
 .chat-welcome {
@@ -260,7 +258,7 @@ body.light .composer { background: #fff; }
 .composer-hint { text-align: center; padding: 8px 18px 12px; }
 
 @media (max-width: 1080px) {
-  .assistant-page { height: calc(100vh - 120px); }
+  .assistant-page, .chat-shell { min-height: calc(100vh - 120px); }
 }
 
 @media (max-width: 900px) {
@@ -268,7 +266,7 @@ body.light .composer { background: #fff; }
 }
 
 @media (max-width: 760px) {
-  .assistant-page { height: calc(100vh - 106px); min-height: 420px; }
+  .assistant-page, .chat-shell { min-height: calc(100vh - 106px); }
   .privacy { display: none; }
 }
 

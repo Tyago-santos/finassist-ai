@@ -12,6 +12,7 @@ public record AiProperties(
         int maxTokens
 ) {
     public boolean llmEnabled() {
-        return "openai".equalsIgnoreCase(provider) && apiKey != null && !apiKey.isBlank();
+        boolean supported = "openai".equalsIgnoreCase(provider) || "gemini".equalsIgnoreCase(provider);
+        return supported && apiKey != null && !apiKey.isBlank();
     }
 }

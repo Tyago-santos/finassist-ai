@@ -163,7 +163,7 @@ public class DashboardService {
                     + "% do limite. Vale revisar os próximos gastos dessa categoria.";
         }
         if (slices.isEmpty()) {
-            return "Registre suas primeiras movimentações para receber análises personalizadas do assistente.";
+            return "Registre suas primeiras movimentações para receber análises personalizadas do Agente Fin.";
         }
         DashboardResponse.CategorySlice top = slices.get(0);
         if (income.signum() > 0 && expense.compareTo(income) > 0) {
@@ -171,7 +171,7 @@ public class DashboardService {
                     + top.name() + " (" + top.percentage() + "%).";
         }
         return "Seu maior gasto no mês é " + top.name() + ", com " + top.percentage()
-                + "% das despesas. O assistente pode simular quanto você economizaria reduzindo esse valor.";
+                + "% das despesas. O Agente Fin pode simular quanto você economizaria reduzindo esse valor.";
     }
 
     private BigDecimal sum(UUID userId, FinancialType type, LocalDate from, LocalDate to) {

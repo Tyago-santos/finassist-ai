@@ -13,10 +13,10 @@
 
   <div class="tabs" role="tablist">
     <button type="button" [class.active]="type() === 'EXPENSE'" (click)="setType('EXPENSE')">
-      Despesas ({{ categories().length }})
+      Despesas ({{ counts().EXPENSE }})
     </button>
     <button type="button" [class.active]="type() === 'INCOME'" (click)="setType('INCOME')">
-      Receitas
+      Receitas ({{ counts().INCOME }})
     </button>
   </div>
 

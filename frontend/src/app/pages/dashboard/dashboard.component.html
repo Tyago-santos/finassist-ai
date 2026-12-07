@@ -7,7 +7,7 @@
 
     <label class="period-picker">
       <app-icon name="calendar" [size]="17"/>
-      <select [value]="period()" (change)="changePeriod($any($event.target).value)"
+      <select name="period" [value]="period()" (change)="changePeriod($any($event.target).value)"
               aria-label="Selecionar período">
         @for (option of periods; track option.key) {
           <option [value]="option.key">{{ option.label }}</option>
@@ -206,13 +206,13 @@
           </svg>
         </div>
         <div class="ai-copy">
-          <span class="ai-eyebrow"><app-icon name="sparkles" [size]="13"/> Assistente IA</span>
-          <h2>Seu assistente financeiro</h2>
+          <span class="ai-eyebrow"><app-icon name="sparkles" [size]="13"/> Agente Fin</span>
+          <h2>Seu agente financeiro</h2>
           <p>{{ data.assistantSuggestion }}</p>
         </div>
         <form class="ai-input" (submit)="$event.preventDefault(); ask()">
-          <input [formControl]="askControl" placeholder="Pergunte algo sobre suas finanças..."
-                 aria-label="Perguntar ao assistente"/>
+          <input [formControl]="askControl" name="dashboard-ask" placeholder="Pergunte algo sobre suas finanças..."
+                 aria-label="Perguntar ao Agente Fin"/>
           <button type="submit" class="ai-send" aria-label="Enviar pergunta">
             <app-icon name="send" [size]="17"/>
           </button>

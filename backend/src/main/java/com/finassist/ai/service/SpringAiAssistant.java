@@ -4,7 +4,7 @@ import com.finassist.ai.dto.AssistantReply;
 import com.finassist.ai.tools.FinancialTools;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatModel;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Locale;
 
 @Service
-@ConditionalOnProperty(name = "finassist.ai.provider", havingValue = "openai")
+@ConditionalOnExpression("'${finassist.ai.provider:rule-based}' == 'openai' or '${finassist.ai.provider:rule-based}' == 'gemini'")
 public class SpringAiAssistant implements AssistantEngine {
 
     private final ChatClient chatClient;
@@ -21,7 +21,7 @@ public class SpringAiAssistant implements AssistantEngine {
     public SpringAiAssistant(ChatModel chatModel, FinancialTools financialTools) {
         this.chatClient = ChatClient.builder(chatModel)
                 .defaultSystem("""
-                        Você é o FinAssist, um assistente financeiro consultivo em português do Brasil.
+                        Você é o Agente Fin, o agente financeiro consultivo do FinAssist AI, em português do Brasil.
                         Regras obrigatórias:
                         - Use exclusivamente os dados retornados pelas ferramentas financeiras.
                         - Nunca invente valores, categorias, metas ou movimentações.
@@ -29,6 +29,7 @@ public class SpringAiAssistant implements AssistantEngine {
                         - Não faça julgamentos sobre o comportamento do usuário.
                         - Apresente premissas e limitações em previsões e simulações.
                         - Responda de forma objetiva, com valores em reais e referência ao período analisado.
+                        - Escreva em texto simples, sem Markdown (sem negrito, títulos, tabelas ou símbolos de formatação).
                         """)
                 .defaultTools(financialTools)
                 .build();

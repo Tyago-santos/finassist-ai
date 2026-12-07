@@ -50,10 +50,10 @@ finassist:
   cors:
     allowed-origins: ${CORS_ORIGINS:http://localhost:4200,http://127.0.0.1:4200,http://localhost:8081}
   ai:
-    provider: ${AI_PROVIDER:rule-based}
+    provider: ${AI_PROVIDER:gemini}
     base-url: ${AI_BASE_URL:https://api.openai.com}
-    api-key: ${AI_API_KEY:}
-    model: ${AI_MODEL:gpt-4o-mini}
+    api-key: ${GEMINI_API_KEY:${AI_API_KEY:}}
+    model: ${AI_MODEL:gemini-3.5-flash-lite}
     temperature: 0.2
     max-tokens: 900
 

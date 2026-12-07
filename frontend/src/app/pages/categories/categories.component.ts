@@ -32,6 +32,10 @@ export class CategoriesComponent implements OnInit {
   readonly archived = computed(() =>
     this.categories().filter(category => category.type === this.type() && category.archived)
   );
+  readonly counts = computed(() => ({
+    EXPENSE: this.categories().filter(category => category.type === 'EXPENSE' && !category.archived).length,
+    INCOME: this.categories().filter(category => category.type === 'INCOME' && !category.archived).length
+  }));
 
   readonly icons = ['tag', 'utensils', 'car', 'home', 'heart', 'book', 'gamepad', 'shopping-bag',
     'repeat', 'briefcase', 'piggy-bank', 'landmark', 'wallet', 'circle-dollar', 'flag', 'umbrella'];

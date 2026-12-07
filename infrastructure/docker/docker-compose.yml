@@ -1,0 +1,48 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: finassist-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-finassist}
+      POSTGRES_USER: ${POSTGRES_USER:-finassist}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-finassist}
+    volumes:
+      - finassist-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-finassist} -d ${POSTGRES_DB:-finassist}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build:
+      context: ../../backend
+    container_name: finassist-backend
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-finassist}
+      DB_USER: ${POSTGRES_USER:-finassist}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-finassist}
+      JWT_SECRET: ${JWT_SECRET:?defina JWT_SECRET no arquivo .env}
+      CORS_ORIGINS: http://localhost:${FRONTEND_PORT:-8081}
+      DEMO_DATA: ${DEMO_DATA:-true}
+      AI_PROVIDER: ${AI_PROVIDER:-gemini}
+      AI_MODEL: ${AI_MODEL:-gemini-3.5-flash-lite}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      AI_API_KEY: ${GEMINI_API_KEY:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build:
+      context: ../../frontend
+    container_name: finassist-frontend
+    ports:
+      - "${FRONTEND_PORT:-8081}:80"
+    depends_on:
+      - backend
+
+volumes:
+  finassist-pgdata:

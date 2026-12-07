@@ -28,7 +28,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/ai")
-@Tag(name = "Assistente IA", description = "Assistente financeiro consultivo com ferramentas controladas")
+@Tag(name = "Agente Fin", description = "Agente financeiro consultivo com ferramentas controladas")
 public class AiController {
 
     private final ChatService chatService;
@@ -68,7 +68,7 @@ public class AiController {
     }
 
     @PostMapping("/ask")
-    @Operation(summary = "Pergunta única ao assistente, sem persistir conversa")
+    @Operation(summary = "Pergunta única ao Agente Fin, sem persistir conversa")
     public AssistantReply ask(@Valid @RequestBody SendMessageRequest request) {
         return chatService.ask(request.content());
     }

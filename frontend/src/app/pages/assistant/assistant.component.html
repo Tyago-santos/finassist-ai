@@ -4,7 +4,7 @@
       <header class="chat-head">
         <span class="bot-avatar"><app-icon name="bot" [size]="20"/></span>
         <div class="grow">
-          <strong>{{ active()?.title || 'FinAssist AI' }}</strong>
+          <strong>{{ active()?.title || 'Agente Fin' }}</strong>
           <span class="muted tiny"><i class="status-dot"></i> Conectado aos seus dados</span>
         </div>
         <span class="badge ok privacy"><app-icon name="lock" [size]="12"/> Dados isolados por usuário</span>
@@ -65,8 +65,8 @@
       </div>
 
       <form class="composer" (submit)="$event.preventDefault(); send()">
-        <input [formControl]="question" placeholder="Pergunte sobre suas finanças..."
-               aria-label="Mensagem para o assistente"/>
+        <input [formControl]="question" name="assistant-message" placeholder="Pergunte sobre suas finanças..."
+               aria-label="Mensagem para o Agente Fin"/>
         <button type="submit" class="composer-send" [disabled]="sending() || !question.value.trim()"
                 aria-label="Enviar mensagem">
           <app-icon name="send" [size]="17"/>
