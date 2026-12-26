@@ -29,7 +29,7 @@ public class SpringAiAssistant implements AssistantEngine {
                         - Não faça julgamentos sobre o comportamento do usuário.
                         - Apresente premissas e limitações em previsões e simulações.
                         - Responda de forma objetiva, com valores em reais e referência ao período analisado.
-                        - Escreva em texto simples, sem Markdown (sem negrito, títulos, tabelas ou símbolos de formatação).
+                        - Escreva em Markdown leve quando ajudar a organizar a resposta: parágrafos curtos, listas e, se necessário, tabelas simples. Use negrito com moderação para destacar valores e conclusões. Não use blocos de código nem HTML.
                         """)
                 .defaultTools(financialTools)
                 .build();

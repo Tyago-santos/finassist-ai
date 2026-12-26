@@ -1,80 +1,193 @@
 <div class="assistant-page">
-  <section class="chat-shell card">
-    <div class="chat-panel">
-      <header class="chat-head">
-        <span class="bot-avatar"><app-icon name="bot" [size]="20"/></span>
-        <div class="grow">
-          <strong>{{ active()?.title || 'Agente Fin' }}</strong>
-          <span class="muted tiny"><i class="status-dot"></i> Conectado aos seus dados</span>
+  <aside class="conv-sidebar" [class.open]="historyOpen()" aria-label="Histórico de conversas">
+    <div class="conv-head">
+      <button class="new-chat" type="button" (click)="newConversation()" [disabled]="sending()">
+        <span class="new-chat-icon"><app-icon name="edit" [size]="14"/></span>
+        <span>Nova conversa</span>
+      </button>
+      <button class="icon-btn sidebar-close" type="button" (click)="historyOpen.set(false)"
+              aria-label="Fechar histórico">
+        <app-icon name="x" [size]="17"/>
+      </button>
+    </div>
+
+    <div class="conv-scroll">
+      @if (loading()) {
+        @for (row of skeletonRows; track row) {
+          <div class="skeleton conv-skeleton"></div>
+        }
+      } @else if (!conversations().length) {
+        <p class="conv-empty">Nenhuma conversa ainda.<br>Comece perguntando ao Agente Fin.</p>
+      } @else {
+        @for (group of groupedConversations(); track group.label) {
+          <div class="conv-group">
+            <span class="conv-group-label">{{ group.label }}</span>
+            @for (conversation of group.items; track conversation.id) {
+              <div class="conv-item" [class.active]="active()?.id === conversation.id">
+                <button class="conv-link" type="button" (click)="select(conversation.id)"
+                        [disabled]="sending()" [title]="conversation.title"
+                        [attr.aria-current]="active()?.id === conversation.id ? 'page' : null">
+                  <span class="conv-title">{{ conversation.title }}</span>
+                </button>
+                <button class="conv-delete" type="button" (click)="remove(conversation, $event)"
+                        [disabled]="sending()" [attr.aria-label]="'Excluir conversa ' + conversation.title">
+                  <app-icon name="trash" [size]="14"/>
+                </button>
+              </div>
+            }
+          </div>
+        }
+      }
+    </div>
+
+    <div class="conv-foot">
+      <span><app-icon name="lock" [size]="12"/> Dados isolados por usuário</span>
+    </div>
+  </aside>
+
+  @if (historyOpen()) {
+    <div class="conv-scrim" (click)="historyOpen.set(false)"></div>
+  }
+
+  <section class="chat-main card">
+    <header class="chat-topbar">
+      <button class="icon-btn history-toggle" type="button" (click)="historyOpen.set(true)"
+              aria-label="Abrir histórico de conversas" [attr.aria-expanded]="historyOpen()">
+        <app-icon name="list" [size]="18"/>
+      </button>
+
+      <div class="chat-identity">
+        <span class="brand-orb"><app-icon name="sparkles" [size]="16"/></span>
+        <div class="chat-identity-text">
+          <strong>{{ active()?.title || 'Nova conversa' }}</strong>
+          <span><i class="status-dot"></i> Agente Fin · conectado aos seus dados</span>
         </div>
-        <span class="badge ok privacy"><app-icon name="lock" [size]="12"/> Dados isolados por usuário</span>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="privacy-badge"><app-icon name="lock" [size]="11"/> Dados isolados</span>
+        <button class="icon-btn" type="button" (click)="newConversation()" [disabled]="sending()"
+                aria-label="Nova conversa" title="Nova conversa">
+          <app-icon name="plus" [size]="18"/>
+        </button>
         @if (active()) {
-          <button class="icon-btn" type="button" (click)="removeActive($event)" aria-label="Excluir conversa">
+          <button class="icon-btn danger" type="button" (click)="removeActive($event)" [disabled]="sending()"
+                  aria-label="Excluir conversa" title="Excluir conversa">
             <app-icon name="trash" [size]="16"/>
           </button>
         }
-      </header>
+      </div>
+    </header>
 
-      <div class="messages" #messagesEl>
+    <div class="thread" #messagesEl>
+      <div class="thread-inner" [class.is-empty]="!loadingMessages() && messages().length === 0">
         @if (loadingMessages()) {
-          <div class="skeleton" style="height: 90px; width: 60%; margin-bottom: 12px"></div>
-          <div class="skeleton" style="height: 70px; width: 48%; margin-left: auto"></div>
+          <article class="msg assistant">
+            <span class="msg-mark skeleton"></span>
+            <div class="msg-column">
+              <div class="skeleton" style="height: 12px; width: 100px; margin-bottom: 12px"></div>
+              <div class="skeleton" style="height: 13px; width: 82%; margin-bottom: 8px"></div>
+              <div class="skeleton" style="height: 13px; width: 58%"></div>
+            </div>
+          </article>
         } @else if (messages().length === 0) {
-          <div class="chat-welcome">
-            <span class="welcome-bot"><app-icon name="bot" [size]="30"/></span>
-            <h2>Como posso ajudar com suas finanças?</h2>
-            <p class="muted">Pergunte sobre gastos, orçamentos, metas, dívidas ou peça uma simulação.</p>
+          <section class="welcome">
+            <span class="welcome-mark"><app-icon name="sparkles" [size]="24"/></span>
+            <p class="welcome-kicker">Agente Fin</p>
+            <h1>{{ greeting() }}</h1>
+            <p class="welcome-text">Como posso ajudar com suas finanças hoje?</p>
+
             <div class="suggestion-grid">
-              @for (suggestion of suggestions; track suggestion) {
-                <button type="button" class="suggestion-card" (click)="askSuggestion(suggestion)">
-                  <app-icon name="sparkles" [size]="14"/>
-                  <span>{{ suggestion }}</span>
+              @for (suggestion of suggestions; track suggestion.text) {
+                <button class="suggestion-card" type="button" (click)="askSuggestion(suggestion.text)"
+                        [disabled]="sending() || loadingMessages()">
+                  <span class="suggestion-icon"><app-icon [name]="suggestion.icon" [size]="15"/></span>
+                  <span class="suggestion-label">{{ suggestion.text }}</span>
+                  <app-icon class="suggestion-arrow" name="arrow-up-right" [size]="14"/>
                 </button>
               }
             </div>
-          </div>
+          </section>
         } @else {
           @for (message of messages(); track message.id) {
-            <div class="message" [class.user]="message.role === 'USER'">
-              @if (message.role === 'ASSISTANT') {
-                <span class="msg-avatar"><app-icon name="bot" [size]="16"/></span>
-              }
-              <div class="bubble-wrap">
-                <div class="bubble">{{ message.content }}</div>
-                @if (message.toolsUsed.length) {
-                  <div class="tools">
-                    @for (tool of message.toolsUsed; track tool) {
-                      <span class="tool-chip"><app-icon name="check" [size]="11"/> {{ toolLabel(tool) }}</span>
-                    }
+            @if (message.role === 'USER') {
+              <article class="msg user">
+                <div class="msg-column">
+                  <div class="user-bubble">{{ message.content }}</div>
+                  <div class="msg-actions user-actions" [class.copied]="copiedId() === message.id">
+                    <span class="msg-time">{{ formatTime(message.createdAt) }}</span>
+                    <button class="msg-action" type="button" (click)="copyMessage(message)"
+                            [attr.aria-label]="copiedId() === message.id ? 'Mensagem copiada' : 'Copiar mensagem'"
+                            title="Copiar">
+                      <app-icon [name]="copiedId() === message.id ? 'check' : 'copy'" [size]="13"/>
+                    </button>
                   </div>
-                }
-              </div>
-              @if (message.role === 'USER') {
-                <span class="msg-avatar user-avatar"><app-icon name="user" [size]="15"/></span>
-              }
-            </div>
+                </div>
+              </article>
+            } @else {
+              <article class="msg assistant">
+                <span class="msg-mark"><app-icon name="sparkles" [size]="14"/></span>
+                <div class="msg-column">
+                  <div class="msg-author">Agente Fin</div>
+                  <div class="md-content" [innerHTML]="renderMarkdown(message.content)"></div>
+
+                  @if (message.toolsUsed.length) {
+                    <div class="used-tools">
+                      <span class="used-tools-label"><app-icon name="check" [size]="11"/> Consultou</span>
+                      @for (tool of message.toolsUsed; track tool) {
+                        <span class="tool-chip">{{ toolLabel(tool) }}</span>
+                      }
+                    </div>
+                  }
+
+                  <div class="msg-actions" [class.copied]="copiedId() === message.id">
+                    <button class="msg-action" type="button" (click)="copyMessage(message)"
+                            [attr.aria-label]="copiedId() === message.id ? 'Resposta copiada' : 'Copiar resposta'"
+                            title="Copiar">
+                      <app-icon [name]="copiedId() === message.id ? 'check' : 'copy'" [size]="13"/>
+                    </button>
+                    <span class="msg-time">{{ formatTime(message.createdAt) }}</span>
+                  </div>
+                </div>
+              </article>
+            }
           }
 
           @if (sending()) {
-            <div class="message">
-              <span class="msg-avatar"><app-icon name="bot" [size]="16"/></span>
-              <div class="bubble typing"><span></span><span></span><span></span></div>
-            </div>
+            <article class="msg assistant pending" aria-live="polite">
+              <span class="msg-mark thinking"><app-icon name="sparkles" [size]="14"/></span>
+              <div class="msg-column">
+                <div class="msg-author">Agente Fin</div>
+                <div class="thinking">
+                  <span class="thinking-dots"><i></i><i></i><i></i></span>
+                  <span>Analisando seus dados financeiros...</span>
+                </div>
+              </div>
+            </article>
           }
         }
       </div>
+    </div>
 
+    <div class="composer-dock">
       <form class="composer" (submit)="$event.preventDefault(); send()">
-        <input [formControl]="question" name="assistant-message" placeholder="Pergunte sobre suas finanças..."
-               aria-label="Mensagem para o Agente Fin"/>
-        <button type="submit" class="composer-send" [disabled]="sending() || !question.value.trim()"
-                aria-label="Enviar mensagem">
-          <app-icon name="send" [size]="17"/>
-        </button>
+        <textarea #composerInput [formControl]="question" name="assistant-message" rows="1"
+                  placeholder="Pergunte ao Agente Fin..." aria-label="Mensagem para o Agente Fin"
+                  enterkeyhint="send" (input)="resizeComposer()" (keydown)="onComposerKeydown($event)"></textarea>
+        <div class="composer-bar">
+          <span class="context-pill"><app-icon name="lock" [size]="11"/> Seus dados financeiros</span>
+          <span class="key-hint">Enter para enviar · Shift+Enter para nova linha</span>
+          <button type="submit" class="send-btn" [disabled]="sending() || loadingMessages() || !question.value.trim()"
+                  [attr.aria-label]="sending() ? 'Enviando mensagem' : 'Enviar mensagem'">
+            @if (sending()) {
+              <span class="send-spinner"></span>
+            } @else {
+              <app-icon name="arrow-up" [size]="17" [strokeWidth]="2.2"/>
+            }
+          </button>
+        </div>
       </form>
-      <p class="composer-hint muted tiny">
-        Respostas geradas com base nos seus registros. Confirme valores antes de tomar decisões.
-      </p>
+      <p class="composer-hint">O Agente Fin pode cometer erros. Confirme valores importantes antes de tomar decisões.</p>
     </div>
   </section>
 </div>
