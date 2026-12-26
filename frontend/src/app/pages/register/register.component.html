@@ -58,7 +58,7 @@
                    autocomplete="name" placeholder="Como podemos te chamar?"/>
           </div>
           @if (form.controls.name.touched && form.controls.name.invalid) {
-            <span class="field-error">Informe seu nome.</span>
+            <span class="field-error">Informe um nome com 2 a 120 caracteres.</span>
           }
         </div>
 
@@ -80,10 +80,10 @@
             <div class="input-wrap">
               <app-icon name="lock" [size]="17"/>
               <input id="password" type="password" class="input" formControlName="password"
-                     autocomplete="new-password" placeholder="Mínimo 8 caracteres"/>
+                     autocomplete="new-password" placeholder="Mínimo 8 caracteres, com letras"/>
             </div>
             @if (form.controls.password.touched && form.controls.password.invalid) {
-              <span class="field-error">Use ao menos 8 caracteres.</span>
+              <span class="field-error">Use de 8 a 72 caracteres, incluindo ao menos uma letra.</span>
             }
           </div>
           <div class="field">
@@ -95,6 +95,8 @@
             </div>
             @if (form.errors?.['mismatch'] && form.controls.confirm.touched) {
               <span class="field-error">As senhas não coincidem.</span>
+            } @else if (form.controls.confirm.touched && form.controls.confirm.invalid) {
+              <span class="field-error">Confirme sua senha.</span>
             }
           </div>
         </div>

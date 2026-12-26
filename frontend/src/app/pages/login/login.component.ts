@@ -3,6 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../core/auth.service';
+import { apiErrorMessage } from '../../core/http-errors';
 import { IconComponent } from '../../shared/icon.component';
 
 @Component({
@@ -38,7 +39,7 @@ export class LoginComponent {
       next: () => this.router.navigate(['/dashboard']),
       error: (response: HttpErrorResponse) => {
         this.loading.set(false);
-        this.error.set(response.error?.message ?? 'Não foi possível entrar. Verifique suas credenciais.');
+        this.error.set(apiErrorMessage(response, 'Não foi possível entrar. Verifique suas credenciais.'));
       }
     });
   }

@@ -2,6 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ApiService } from '../../core/api.service';
 import { ToastService } from '../../core/toast.service';
+import { apiErrorMessage } from '../../core/http-errors';
 import { Account } from '../../core/models';
 import { formatBRL } from '../../core/format';
 import { IconComponent } from '../../shared/icon.component';
@@ -112,7 +113,7 @@ export class AccountsComponent implements OnInit {
       },
       error: response => {
         this.saving.set(false);
-        this.toast.error(response.error?.message ?? 'Não foi possível salvar a conta.');
+        this.toast.error(apiErrorMessage(response, 'Não foi possível salvar a conta.'));
       }
     });
   }
