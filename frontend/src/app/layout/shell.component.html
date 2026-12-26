@@ -56,7 +56,7 @@
     <div class="sidebar-scrim" (click)="menuOpen.set(false)"></div>
   }
 
-  <div class="main">
+  <div class="main" [class.assistant-layout]="assistantLayout()">
     <button class="icon-btn mobile-menu" type="button" (click)="menuOpen.set(!menuOpen())"
             aria-label="Abrir menu">
       <app-icon name="list" [size]="20"/>

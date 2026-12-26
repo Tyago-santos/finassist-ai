@@ -1,4 +1,4 @@
-<div class="assistant-page">
+<div class="assistant-page" [class.expanded]="expanded()">
   <aside class="conv-sidebar" [class.open]="historyOpen()" aria-label="Histórico de conversas">
     <div class="conv-head">
       <button class="new-chat" type="button" (click)="newConversation()" [disabled]="sending()">
@@ -66,6 +66,12 @@
 
       <div class="topbar-actions">
         <span class="privacy-badge"><app-icon name="lock" [size]="11"/> Dados isolados</span>
+        <button class="icon-btn" type="button" (click)="toggleExpanded()"
+                [attr.aria-label]="expanded() ? 'Sair da tela inteira' : 'Expandir para tela inteira'"
+                [attr.aria-pressed]="expanded()"
+                [title]="expanded() ? 'Sair da tela inteira' : 'Tela inteira'">
+          <app-icon [name]="expanded() ? 'minimize' : 'maximize'" [size]="16"/>
+        </button>
         <button class="icon-btn" type="button" (click)="newConversation()" [disabled]="sending()"
                 aria-label="Nova conversa" title="Nova conversa">
           <app-icon name="plus" [size]="18"/>

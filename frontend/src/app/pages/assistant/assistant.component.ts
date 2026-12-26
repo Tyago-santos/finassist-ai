@@ -40,6 +40,7 @@ export class AssistantComponent implements OnInit {
   readonly loadingMessages = signal(false);
   readonly sending = signal(false);
   readonly historyOpen = signal(false);
+  readonly expanded = signal(false);
   readonly copiedId = signal<string | null>(null);
   readonly question = new FormControl('', { nonNullable: true });
   readonly skeletonRows = [1, 2, 3, 4];
@@ -120,7 +121,17 @@ export class AssistantComponent implements OnInit {
 
   @HostListener('document:keydown.escape')
   closeHistory(): void {
+    if (this.historyOpen()) {
+      this.historyOpen.set(false);
+      return;
+    }
+    this.expanded.set(false);
+  }
+
+  toggleExpanded(): void {
+    this.expanded.update(value => !value);
     this.historyOpen.set(false);
+    setTimeout(() => this.resizeComposer());
   }
 
   loadConversations(): void {

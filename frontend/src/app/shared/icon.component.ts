@@ -36,6 +36,8 @@ const ICONS: Record<string, string[]> = {
   'arrow-up': ['M12 19V5', 'm5 12 7-7 7 7'],
   plus: ['M12 5v14M5 12h14'],
   copy: ['M8 8h12v12H8z', 'M16 8V4H4v12h4'],
+  maximize: ['M8 3H5a2 2 0 0 0-2 2v3', 'M21 8V5a2 2 0 0 0-2-2h-3', 'M3 16v3a2 2 0 0 0 2 2h3', 'M16 21h3a2 2 0 0 0 2-2v-3'],
+  minimize: ['M8 3v3a2 2 0 0 1-2 2H3', 'M21 8h-3a2 2 0 0 1-2-2V3', 'M3 16h3a2 2 0 0 1 2 2v3', 'M16 21v-3a2 2 0 0 1 2-2h3'],
   check: ['M20 6 9 17l-5-5'],
   trash: ['M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6', 'M10 11v6M14 11v6'],
   edit: ['M12 20h9', 'M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z'],

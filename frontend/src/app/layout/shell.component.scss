@@ -417,6 +417,17 @@ body.light .profile-toolkit {
   margin: 0 auto;
 }
 
+.main.assistant-layout {
+  height: 100dvh;
+  overflow: hidden;
+
+  .content {
+    height: 100dvh;
+    max-width: none;
+    padding: 0;
+  }
+}
+
 .sidebar-scrim {
   display: none;
 }
@@ -446,7 +457,12 @@ body.light .profile-toolkit {
   }
 }
 
+@media (max-width: 1080px) {
+  .main.assistant-layout .content { padding: 58px 0 0; }
+}
+
 @media (max-width: 760px) {
   .content { padding: 74px 16px 32px; }
+  .main.assistant-layout .content { padding: 58px 0 0; }
   .icon-btn { width: 37px; height: 37px; }
 }

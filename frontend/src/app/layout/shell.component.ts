@@ -1,5 +1,7 @@
 import { Component, ElementRef, HostListener, inject, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs';
 import { AuthService } from '../core/auth.service';
 import { ThemeService } from '../core/theme.service';
 import { ToastService } from '../core/toast.service';
@@ -26,10 +28,21 @@ export class ShellComponent {
   readonly theme = inject(ThemeService);
   readonly toast = inject(ToastService);
   private readonly host = inject(ElementRef);
+  private readonly router = inject(Router);
 
   readonly menuOpen = signal(false);
   readonly profileOpen = signal(false);
+  readonly assistantLayout = signal(this.router.url.startsWith('/assistant'));
   readonly initials = initials;
+
+  constructor() {
+    this.router.events
+      .pipe(
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+        takeUntilDestroyed()
+      )
+      .subscribe(event => this.assistantLayout.set(event.urlAfterRedirects.startsWith('/assistant')));
+  }
 
   readonly nav: NavItem[] = [
     { label: 'Agente Fin', path: '/assistant', icon: 'sparkles', featured: true },
